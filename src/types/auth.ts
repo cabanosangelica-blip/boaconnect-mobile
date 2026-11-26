@@ -44,7 +44,6 @@ export interface MeResponse {
 
 export interface VerificationResponse {
     success?: boolean;
-    verified?: boolean;
     message: string;
     verification_token?: string;
     expires_at?: string;

@@ -30,114 +30,88 @@ export function VerificationScreen() {
     const [loading, setLoading] = useState(false);
 
     const handleSend = async () => {
+        let normalizedRecipient = recipient.trim();
 
-        if (!recipient.trim()) {
-
+        if (!normalizedRecipient) {
             Alert.alert(
                 "Verification",
                 channel === "email"
                     ? "Please enter your email address."
                     : "Please enter your mobile number."
             );
-
             return;
+        }
 
+        if (channel === "email") {
+            normalizedRecipient = normalizedRecipient.toLowerCase();
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailRegex.test(normalizedRecipient)) {
+                Alert.alert(
+                    "Invalid Email",
+                    "Please enter a valid email address."
+                );
+                return;
+            }
+        }
+
+        if (channel === "sms") {
+            normalizedRecipient = normalizedRecipient.replace(/[\s\-()]+/g, "");
+
+            if (/^09\d{9}$/.test(normalizedRecipient)) {
+                normalizedRecipient = `+63${normalizedRecipient.substring(1)}`;
+            } else if (/^9\d{9}$/.test(normalizedRecipient)) {
+                normalizedRecipient = `+63${normalizedRecipient}`;
+            } else if (/^639\d{9}$/.test(normalizedRecipient)) {
+                normalizedRecipient = `+${normalizedRecipient}`;
+            }
+
+            if (!/^\+639\d{9}$/.test(normalizedRecipient)) {
+                Alert.alert(
+                    "Invalid Mobile Number",
+                    "Please enter a valid Philippine mobile number (09XXXXXXXXX)."
+                );
+                return;
+            }
         }
 
         try {
-
             setLoading(true);
 
-            const response =
-                await AuthService.sendVerification({
+            const response = await AuthService.sendVerification({
+                recipient: normalizedRecipient,
+                channel,
+                purpose: "register",
+            });
 
-                    recipient,
-
-                    channel,
-
-                    purpose: "register",
-
-                });
-
-            Alert.alert(
-
-                "Verification",
-
-                response.message,
-
-                [
-
-                    {
-
-                        text: "Continue",
-
-                        onPress: () =>
-
-                            navigation.navigate(
-
-                                "OtpVerification",
-
-                                {
-
-                                    recipient,
-
-                                    channel,
-
-                                    purpose: "register",
-
-                                    resend_after:
-                                        response.resend_after,
-
-                                    expires_in:
-                                        response.expires_in,
-
-                                }
-
-                            ),
-
-                    },
-
-                ]
-
-            );
-
-        }
-
-        catch (error: any) {
-            console.log(error);
-
+            Alert.alert("Verification", response.message, [
+                {
+                    text: "Continue",
+                    onPress: () =>
+                        navigation.navigate("OtpVerification", {
+                            recipient: normalizedRecipient,
+                            channel,
+                            purpose: "register",
+                            resend_after: response.resend_after,
+                            expires_in: response.expires_in,
+                        }),
+                },
+            ]);
+        } catch (error: any) {
             if (axios.isAxiosError(error)) {
-
-                console.log(
-                    "STATUS:",
-                    error.response?.status
-                );
-
-                console.log(
-                    "DATA:",
-                    error.response?.data
-                );
-
+                console.log("STATUS:", error.response?.status);
+                console.log("DATA:", error.response?.data);
             }
 
             Alert.alert(
-
                 "Verification",
-
                 error?.response?.data?.message ??
-
-                "Unable to send verification code."
-
+                    "Unable to send verification code."
             );
-
-        }
-
-        finally {
-
+        } finally {
             setLoading(false);
-
         }
-
     };
 
     return (

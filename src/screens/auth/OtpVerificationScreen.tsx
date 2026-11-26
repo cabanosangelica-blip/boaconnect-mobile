@@ -109,6 +109,7 @@ export function OtpVerificationScreen() {
                     verification_token: response.verification_token,
                     expires_at: response.expires_at,
                     recipient,
+                    channel,
                     purpose,
                 }
             );
@@ -221,9 +222,11 @@ export function OtpVerificationScreen() {
 
                 <TextInput
                     value={code}
-                    onChangeText={setCode}
+                    onChangeText={(value) => setCode(value.replace(/\D/g, ""))}
                     keyboardType="number-pad"
                     maxLength={6}
+                    autoComplete="one-time-code"
+                    textContentType="oneTimeCode"
                     placeholder="Enter 6-digit code"
                     className="rounded-xl border border-gray-300 bg-white px-4 py-4 text-center text-2xl tracking-[10px]"
                 />

@@ -27,6 +27,7 @@ interface RegisterRouteParams {
     verification_token: string;
     expires_at: string;
     recipient: string;
+    channel: "email" | "sms";
     purpose: string;
 }
 
@@ -38,11 +39,12 @@ export function RegisterScreen() {
         verification_token,
         expires_at,
         recipient,
+        channel,
     } = route.params as RegisterRouteParams;
 
     const { initializeSession } = useAuth();
 
-    const isEmailVerification = recipient?.includes("@") ?? false;
+    const isEmailVerification = channel === "email";
 
     const initialValues = useMemo(
         () => ({
