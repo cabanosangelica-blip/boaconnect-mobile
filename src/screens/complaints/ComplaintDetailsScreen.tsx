@@ -236,6 +236,7 @@ export function ComplaintDetailsScreen() {
     return (
 
         <SafeAreaView
+            edges={["left", "right", "bottom"]}
             className="flex-1 bg-gray-100"
         >
 
@@ -249,28 +250,6 @@ export function ComplaintDetailsScreen() {
                 py-4
             ">
 
-                <TouchableOpacity
-                    onPress={() =>
-                        navigation.goBack()
-                    }
-                    className="
-                        mr-4
-                        h-10
-                        w-10
-                        items-center
-                        justify-center
-                        rounded-full
-                        bg-green-700
-                    "
-                >
-
-                    <ArrowLeftIcon
-                        color="white"
-                        size={22}
-                    />
-
-                </TouchableOpacity>
-
                 <View className="flex-1">
 
                     <Text className="
@@ -278,7 +257,7 @@ export function ComplaintDetailsScreen() {
                         font-bold
                         text-white
                     ">
-                        Complaint Details
+                        {complaint.complaint_no}
                     </Text>
 
                     <Text className="
@@ -286,7 +265,7 @@ export function ComplaintDetailsScreen() {
                         text-sm
                         text-green-100
                     ">
-                        {complaint.complaint_no}
+                        Complaint details are shown below
                     </Text>
 
                 </View>

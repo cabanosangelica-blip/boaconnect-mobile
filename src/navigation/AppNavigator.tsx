@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
     TouchableOpacity,
     type TouchableOpacityProps,
@@ -13,10 +13,12 @@ import { ChevronDoubleLeftIcon, HomeIcon, DocumentTextIcon, BellIcon, UserIcon, 
 import { COLORS } from "@/constants/colors";
 
 import { useAuth } from "@/hooks/useAuth";
+import { notificationService } from "@/services/notification.service";
 
 // Import your screens
 import { DashboardScreen } from "@/screens/app/DashboardScreen";
 import { ProfileScreen } from "@/screens/profile/ProfileScreen";
+import { ResidentProfileScreen } from "@/screens/profile/ResidentProfileScreen";
 import { ResidentRegistrationResubmissionScreen } from "@/screens/auth/ResidentRegistrationResubmissionScreen";
 import { DocumentListScreen } from "@/screens/documents/DocumentListScreen";
 import { DocumentRequestScreen } from "@/screens/documents/DocumentRequestScreen";
@@ -28,7 +30,12 @@ import { ComplaintHistoryScreen } from "@/screens/complaints/ComplaintHistoryScr
 import { NotificationScreen } from "@/screens/notifications/NotificationScreen";
 import { SettingsScreen } from "@/screens/settings/SettingsScreen";
 import { AttachmentViewerScreen } from "@/screens/AttachmentViewerScreen";
-
+import { AnnouncementListScreen } from "@/screens/announcements/AnnouncementListScreen";
+import { AnnouncementDetailsScreen } from "@/screens/announcements/AnnouncementDetailsScreen";
+import { BarangayOfficialsScreen } from "@/screens/barangay-officials/BarangayOfficialsScreen";
+import { HouseholdScreen } from "@/screens/household/HouseholdScreen";
+import { AddHouseholdMemberScreen } from "@/screens/household/AddHouseholdMemberScreen";
+import { HouseholdMemberDetailsScreen } from "@/screens/household/HouseholdMemberDetailsScreen";
 
 // 1. Define types for the Tabs
 export type TabParamList = {
@@ -62,14 +69,23 @@ export type AppStackParamList = {
         mimeType: string;
     };
 
-    ComplaintList: undefined;
     ComplaintCreate: undefined;
     ComplaintDetails: { complaintId: number };
     ComplaintHistory: undefined;
 
     ResidentRegistrationResubmission: undefined;
+    ResidentProfile: undefined;
 
     Settings: undefined;
+
+    AnnouncementList: undefined;
+    AnnouncementDetails: { announcementId: number };
+
+    BarangayOfficials: undefined;
+
+    Household: undefined;
+    AddHouseholdMember: { residentId?: number } | undefined;
+    HouseholdMemberDetails: { residentId: number };
 };
 
 // 3. TypeScript Helper types for your Screen Components (Optional but recommended)
@@ -85,8 +101,26 @@ const Tab = createBottomTabNavigator<TabParamList>();
 // 4. Sub-Navigator: The Bottom Tab Bar Layout
 function TabNavigator() {
     const { resident } = useAuth();
-
+    
     const isResidentVerified = Boolean(resident?.household_id);
+    
+    const [unreadCount, setUnreadCount] = useState(0);
+
+    const loadUnreadCount = useCallback(async () => {
+        try {
+            const count = await notificationService.unreadCount();
+            setUnreadCount(count);
+        } catch (error) {
+            console.error(
+                "Failed to load notification count:",
+                error
+            );
+        }
+    }, []);
+
+    useEffect(() => {
+        loadUnreadCount();
+    }, [loadUnreadCount]);
 
     return (
         <Tab.Navigator
@@ -179,16 +213,31 @@ function TabNavigator() {
                     ),
                 }}
             />
-            <Tab.Screen 
-                name="NotificationsTab" 
-                component={NotificationScreen} 
-                options={{ 
+            <Tab.Screen
+                name="NotificationsTab"
+                options={{
                     title: "Notifications",
-                    tabBarIcon: ({focused}) => (
-                        <BellIcon size={25} color={ focused ? COLORS.FOREST_GREEN : COLORS.TEXT} />
-                    )
-                 }}
-            />
+                    tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
+                    tabBarBadgeStyle: {
+                        backgroundColor: "#DC2626",
+                        color: "#FFFFFF",
+                        fontSize: 10,
+                    },
+                    tabBarIcon: ({ focused }) => (
+                        <BellIcon
+                            size={25}
+                            color={focused ? COLORS.FOREST_GREEN : COLORS.TEXT}
+                        />
+                    ),
+                }}
+            >
+                {(props) => (
+                    <NotificationScreen
+                        {...props}
+                        onUnreadCountChange={loadUnreadCount}
+                    />
+                )}
+            </Tab.Screen>
             <Tab.Screen 
                 name="ProfileTab" 
                 component={ProfileScreen} 
@@ -210,74 +259,123 @@ export function AppNavigator() {
         <Stack.Navigator
             initialRouteName="MainTabs"
             screenOptions={{
-                headerShown: false,
+                headerShown: true,
                 animation: "slide_from_right",
+                headerStyle: {
+                    backgroundColor: "#FFFFFF",
+                },
+                headerTintColor: COLORS.FOREST_GREEN,
+                headerTitleStyle: {
+                    fontWeight: "600",
+                },
+                headerTitleAlign: "left",
             }}
         >
-            {/* The Tab bar is registered as a single master screen */}
-            <Stack.Screen name="MainTabs" component={TabNavigator} />
+            {/* Main tab navigation - no stack header */}
+            <Stack.Screen
+                name="MainTabs"
+                component={TabNavigator}
+                options={{ headerShown: false }}
+            />
 
+            {/* Keep this screen without a header */}
             <Stack.Screen
                 name="ResidentRegistrationResubmission"
                 component={ResidentRegistrationResubmissionScreen}
                 options={{ headerShown: false }}
             />
 
-            {/* Deep/Detail Screens live out here so they slide over the tab bar */}
+            <Stack.Screen
+                name="ResidentProfile"
+                component={ResidentProfileScreen}
+                options={{ title: "Edit Profile" }}
+            />
+
+            <Stack.Screen
+                name="BarangayOfficials"
+                component={BarangayOfficialsScreen}
+                options={{ title: "Barangay Officials" }}
+            />
+
+            <Stack.Screen
+                name="Household"
+                component={HouseholdScreen}
+                options={{ title: "My Household" }}
+            />
+
+            <Stack.Screen
+                name="AddHouseholdMember"
+                component={AddHouseholdMemberScreen}
+                options={({ route }) => ({
+                    title: route.params?.residentId
+                        ? "Edit Family Member"
+                        : "Add Family Member",
+                })}
+            />
+
+            <Stack.Screen
+                name="HouseholdMemberDetails"
+                component={HouseholdMemberDetailsScreen}
+                options={{ title: "Household Member Details" }}
+            />
+
+            {/* Document screens */}
             <Stack.Screen
                 name="DocumentRequest"
                 component={DocumentRequestScreen}
+                options={{ title: "Request Document" }}
             />
 
             <Stack.Screen
                 name="DocumentDetails"
                 component={DocumentDetailsScreen}
-                options={{
-                    headerShown: true,
-                    headerBackVisible: true,
-                    headerTitle: "Document Details",
-                    // headerLeft: () => (
-                    //     <ChevronDoubleLeftIcon size={24} color="#000" style={{ marginLeft: 8 }} />
-                    // ),
-                }}
+                options={{ title: "Document Details" }}
             />
-
-            {/* <Stack.Screen
-                name="ComplaintList"
-                component={ComplaintListScreen}
-            /> */}
 
             <Stack.Screen
                 name="AttachmentViewer"
                 component={AttachmentViewerScreen}
-                options={{
-                    headerShown: true,
-                    headerTitle: "Supporting Document",
-                }}
+                options={{ title: "Supporting Document" }}
             />
 
+            {/* Complaint screens */}
             <Stack.Screen
                 name="ComplaintCreate"
                 component={ComplaintCreateScreen}
+                options={{ title: "New Complaint" }}
             />
 
             <Stack.Screen
                 name="ComplaintDetails"
                 component={ComplaintDetailsScreen}
+                options={{ title: "Complaint Details" }}
             />
 
             <Stack.Screen
                 name="ComplaintHistory"
                 component={ComplaintHistoryScreen}
+                options={{ title: "Complaint History" }}
+            />
+
+            {/* Settings */}
+            <Stack.Screen
+                name="Settings"
+                component={SettingsScreen}
+                options={{ title: "Settings" }}
+            />
+
+            <Stack.Screen
+                name="AnnouncementList"
+                component={AnnouncementListScreen}
                 options={{
-                    headerShown: true,
-                    headerTitle: "Complaint History",
+                    title: "Announcements",
                 }}
             />
 
             <Stack.Screen
-                name="Settings"
-                component={SettingsScreen}
+                name="AnnouncementDetails"
+                component={AnnouncementDetailsScreen}
+                options={{ title: "Announcement Details" }}
             />
         </Stack.Navigator>
     );

@@ -843,6 +843,7 @@ export function DocumentDetailsScreen() {
     return (
 
         <SafeAreaView
+            edges={["left", "right", "bottom"]}
             className="
                 flex-1
                 bg-gray-100
@@ -852,7 +853,9 @@ export function DocumentDetailsScreen() {
             <ScrollView
                 className="flex-1"
                 contentContainerStyle={{
-                    padding: 20,
+                    paddingHorizontal: 20,
+                    paddingTop: 28,
+                    paddingBottom: 20,
                 }}
                 showsVerticalScrollIndicator={
                     false

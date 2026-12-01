@@ -12,8 +12,12 @@ export const auth = {
 
     residentMatch: "/auth/resident/match",
 
+    residentLink: "/auth/resident/link",
+
     register: "/auth/resident/register",
 
     resubmit: "/auth/resident/resubmit",
+
+    residentContactUpdateRequest: "/auth/resident/contact-update-request",
 
 } as const;

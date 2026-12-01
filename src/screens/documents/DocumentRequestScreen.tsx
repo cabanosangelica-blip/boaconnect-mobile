@@ -1063,7 +1063,7 @@ export function DocumentRequestScreen() {
         
     return (
 
-        <SafeAreaView className="flex-1 bg-gray-100">
+        <SafeAreaView edges={["left", "right", "bottom"]} className="flex-1 bg-gray-100">
 
             {/* Header */}
 
@@ -1083,7 +1083,7 @@ export function DocumentRequestScreen() {
                         font-bold
                         text-white
                     ">
-                        Document Request
+                        Document Request Form
                     </Text>
 
                     <Text className="
@@ -1094,27 +1094,6 @@ export function DocumentRequestScreen() {
                     </Text>
 
                 </View>
-
-                <TouchableOpacity
-                    onPress={() =>
-                        navigation.goBack()
-                    }
-                    className="
-                        h-10
-                        w-10
-                        items-center
-                        justify-center
-                        rounded-full
-                        bg-green-700
-                    "
-                >
-
-                    <XMarkIcon
-                        color="white"
-                        size={24}
-                    />
-
-                </TouchableOpacity>
 
             </View>
 

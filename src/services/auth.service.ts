@@ -6,8 +6,12 @@ import type {
     LoginResponse,
     MeResponse,
     RegisterResponse,
+    ResidentLinkPayload,
+    ResidentMatchPayload,
     ResidentMatchResponse,
     VerificationResponse,
+    ResidentContactUpdatePayload,
+    ResidentContactUpdateResponse,
 } from "@/types/auth";
 
 import type { RegisterResidentPayload, ResidentRegistrationResubmissionPayload, } from "@/types/registration";
@@ -47,6 +51,7 @@ export const AuthService = {
         recipient: string;
         channel: "email" | "sms";
         purpose: string;
+        acceptance_token: string;
     }): Promise<VerificationResponse> {
 
         const response =
@@ -87,18 +92,43 @@ export const AuthService = {
     |--------------------------------------------------------------------------
     */
 
-    async matchResident(data: {
-        verification_token: string;
-    }): Promise<ResidentMatchResponse> {
-
-        const response =
-            await api.post<ResidentMatchResponse>(
-                URLS.auth.residentMatch,
-                data
-            );
+    async matchResident(
+        data: ResidentMatchPayload
+    ): Promise<ResidentMatchResponse> {
+        const response = await api.post<ResidentMatchResponse>(
+            URLS.auth.residentMatch,
+            data
+        );
 
         return response.data;
+    },
 
+    async submitContactUpdateRequest(
+        data: ResidentContactUpdatePayload,
+    ): Promise<ResidentContactUpdateResponse> {
+        const response = await api.post<ResidentContactUpdateResponse>(
+            URLS.auth.residentContactUpdateRequest,
+            data,
+        );
+
+        return response.data;
+    },
+
+    /*
+    |--------------------------------------------------------------------------
+    | Link Existing Resident
+    |--------------------------------------------------------------------------
+    */
+
+    async linkResident(
+        data: ResidentLinkPayload
+    ): Promise<RegisterResponse> {
+        const response = await api.post<RegisterResponse>(
+            URLS.auth.residentLink,
+            data
+        );
+
+        return response.data;
     },
 
     /*

@@ -6,6 +6,7 @@ import { storage } from "./storage";
 import { complaint } from "./complaint";
 import { notification } from "./notification";
 import { documentRequest } from "./document-request";
+import { privacyNotice } from "./privacy-notice";
 
 export const URLS = {
 
@@ -22,5 +23,6 @@ export const URLS = {
     notification,
 
     documentRequest,
+    privacyNotice,
 
 } as const;

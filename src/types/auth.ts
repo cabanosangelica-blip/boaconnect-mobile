@@ -67,7 +67,60 @@ export interface ResidentMatch {
 export interface ResidentMatchResponse {
     success: boolean;
     message: string;
+    result: ResidentMatchResult;
     resident: ResidentMatch | null;
+    verification?: {
+        id: number;
+        recipient: string;
+        channel: "email" | "sms";
+    } | null;
+    reason?: "multiple_matches" | "contact_mismatch" | null;
+}
+
+export type ResidentMatchResult =
+    | "matched"
+    | "not_found"
+    | "invalid_token"
+    | "token_expired"
+    | "token_already_used"
+    | "already_registered"
+    | "for_verification";
+
+export interface ResidentMatchPayload {
+    verification_token: string;
+    barangay_id: number;
+    household_no: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
+    ext_name: string | null;
+    date_of_birth: string;
+    sex: "male" | "female";
+}
+
+export interface ResidentLinkPayload extends ResidentMatchPayload {
+    password: string;
+    password_confirmation: string;
+}
+
+export type ContactUpdateType = "email" | "mobile";
+
+export interface ResidentContactUpdatePayload extends ResidentMatchPayload {
+    contact_verification_token: string;
+    contact_type: "email" | "mobile";
+    requested_contact: string;
+}
+
+export interface ResidentContactUpdateResponse {
+    success: boolean;
+    message: string;
+    request: {
+        id: number;
+        contact_type: "email" | "mobile";
+        requested_contact: string;
+        status: string;
+        created_at: string;
+    };
 }
 
 /*

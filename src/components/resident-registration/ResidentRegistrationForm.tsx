@@ -24,6 +24,7 @@ import type {
 
 interface ResidentRegistrationFormProps {
     initialValues: ResidentRegistrationFormData;
+    mode?: "registration" | "profile" | "household-member";
     emailEditable?: boolean;
     loading?: boolean;
     submitLabel: string;
@@ -125,6 +126,7 @@ function formatDate(date: Date) {
 
 export function ResidentRegistrationForm({
     initialValues,
+    mode = "registration",
     emailEditable = true,
     loading = false,
     submitLabel,
@@ -142,7 +144,7 @@ export function ResidentRegistrationForm({
     */
 
     useEffect(() => {
-        console.log("INITIAL VALUES CHANGED:", initialValues.date_of_birth);
+        // console.log("INITIAL VALUES CHANGED:", initialValues.date_of_birth);
         setForm({ ...initialValues });
     }, [initialValues]);
 
@@ -180,7 +182,7 @@ export function ResidentRegistrationForm({
         key: K,
         value: ResidentRegistrationFormData[K]
     ) => {
-        console.log("SET FIELD:", key, value);
+        // console.log("SET FIELD:", key, value);
 
         setForm((previous) => ({
             ...previous,
@@ -321,6 +323,129 @@ export function ResidentRegistrationForm({
     */
 
     const validateForm = () => {
+        if (mode === "household-member") {
+            const requiredFields: [
+                keyof ResidentRegistrationFormData,
+                string
+            ][] = [
+                ["type_of_resident", "Please select the type of resident."],
+                ["first_name", "Please enter the first name."],
+                ["last_name", "Please enter the last name."],
+                ["date_of_birth", "Please select the date of birth."],
+                ["place_of_birth", "Please enter the place of birth."],
+                ["sex", "Please select the sex."],
+                ["civil_status", "Please select the civil status."],
+                [
+                    "highest_educ_attainment",
+                    "Please select educational attainment.",
+                ],
+                ["blood_type", "Please select a blood type."],
+                ["nationality", "Please select nationality."],
+                ["religion", "Please select religion."],
+                [
+                    "relationship_to_hh_head",
+                    "Please select the relationship to the household head.",
+                ],
+            ];
+
+            for (const [field, message] of requiredFields) {
+                if (!form[field]) {
+                    Alert.alert("Household Member", message);
+                    return false;
+                }
+            }
+
+            if (form.gender === "others" && !form.gender_other?.trim()) {
+                Alert.alert("Household Member", "Please specify the gender.");
+                return false;
+            }
+
+            if (form.religion === "others" && !form.religion_other?.trim()) {
+                Alert.alert("Household Member", "Please specify the religion.");
+                return false;
+            }
+
+            if (
+                form.sex === "male" &&
+                form.pregnant_woman
+            ) {
+                Alert.alert(
+                    "Invalid Information",
+                    "Male residents cannot be marked as pregnant."
+                );
+                return false;
+            }
+
+            if (
+                form.source_of_income === "others" &&
+                !form.source_of_income_other?.trim()
+            ) {
+                Alert.alert(
+                    "Household Member",
+                    "Please specify the source of income."
+                );
+                return false;
+            }
+
+            return true;
+        }
+
+        if (mode === "profile") {
+            const requiredFields: [
+                keyof ResidentRegistrationFormData,
+                string
+            ][] = [
+                ["type_of_resident", "Please select the type of resident."],
+                ["first_name", "Please enter the first name."],
+                ["last_name", "Please enter the last name."],
+                ["date_of_birth", "Please select the date of birth."],
+                ["place_of_birth", "Please enter the place of birth."],
+                ["sex", "Please select the sex."],
+                ["civil_status", "Please select the civil status."],
+                [
+                    "highest_educ_attainment",
+                    "Please select educational attainment.",
+                ],
+                ["region_id", "Please select a region."],
+                ["province_id", "Please select a province."],
+                ["city_id", "Please select a city."],
+                ["barangay_id", "Please select a barangay."],
+                ["blood_type", "Please select a blood type."],
+                ["nationality", "Please select nationality."],
+                ["religion", "Please select religion."],
+            ];
+
+            for (const [field, message] of requiredFields) {
+                if (!form[field]) {
+                    Alert.alert("Profile Information", message);
+                    return false;
+                }
+            }
+
+            if (form.gender === "others" && !form.gender_other?.trim()) {
+                Alert.alert("Profile Information", "Please specify your gender.");
+                return false;
+            }
+
+            if (form.religion === "others" && !form.religion_other?.trim()) {
+                Alert.alert("Profile Information", "Please specify your religion.");
+                return false;
+            }
+
+            if (
+                form.source_of_income === "others" &&
+                !form.source_of_income_other?.trim()
+            ) {
+                Alert.alert(
+                    "Profile Information",
+                    "Please specify your source of income."
+                );
+                return false;
+            }
+
+            return true;
+        }
+
         const requiredFields: [keyof ResidentRegistrationFormData, string][] = [
             ["type_of_resident", "Please select the type of resident."],
             ["first_name", "Please enter the first name."],
@@ -546,7 +671,7 @@ export function ResidentRegistrationForm({
                 <ActivityIndicator size="large" color="#166534" />
 
                 <Text className="mt-3 text-gray-500">
-                    Loading registration options...
+                    Loading form options...
                 </Text>
             </SafeAreaView>
         );
@@ -556,8 +681,7 @@ export function ResidentRegistrationForm({
         return (
             <SafeAreaView className="flex-1 items-center justify-center bg-gray-50 px-6">
                 <Text className="text-center text-red-600">
-                    Unable to load registration options. Please check your
-                    connection and try again.
+                    Unable to load form options. Please check your connection and try again.
                 </Text>
             </SafeAreaView>
         );
@@ -635,7 +759,7 @@ export function ResidentRegistrationForm({
                     <Text className="mb-2 text-sm font-medium text-gray-700">
                         Date of Birth *
                     </Text>
-
+                    
                     <Pressable
                         onPress={() => {
                             const initialDate = form.date_of_birth
@@ -651,9 +775,15 @@ export function ResidentRegistrationForm({
                                 value: initialDate,
                                 mode: "date",
                                 display: "calendar",
+                                minimumDate: new Date(1900, 0, 1),
                                 maximumDate: new Date(),
-                                onValueChange: (_, date) => {
-                                    setField("date_of_birth", formatDate(date));
+                                onValueChange: (event, selectedDate) => {
+                                    if (selectedDate) {
+                                        setField(
+                                            "date_of_birth",
+                                            formatDate(selectedDate)
+                                        );
+                                    }
                                 },
                             });
                         }}
@@ -679,7 +809,7 @@ export function ResidentRegistrationForm({
                     />
 
                     <InputField
-                        label="Mother's Name Upon Birth"
+                        label="Residence of Mother Upon Birth"
                         value={form.res_mother_upon_birth ?? ""}
                         onChangeText={(value) =>
                             setField("res_mother_upon_birth", value)
@@ -786,7 +916,7 @@ export function ResidentRegistrationForm({
                 </Section>
 
                 {/* Address Information */}
-
+                {mode !== "household-member" && (
                 <Section title="Address Information">
                     <FormSelect
                         label="Region *"
@@ -823,7 +953,7 @@ export function ResidentRegistrationForm({
 
                     {sitioPuroks.length > 0 ? (
                         <FormSelect
-                            label="Sitio / Purok"
+                            label="Sitio / Purok *"
                             value={form.sitio_purok_id ?? ""}
                             options={sitioPuroks}
                             onChange={(value) => {
@@ -833,7 +963,7 @@ export function ResidentRegistrationForm({
                         />
                     ) : (
                         <InputField
-                            label="Sitio / Purok"
+                            label="Sitio / Purok *"
                             value={form.sitio_purok ?? ""}
                             onChangeText={(value) => {
                                 setField("sitio_purok", value);
@@ -867,6 +997,7 @@ export function ResidentRegistrationForm({
                         }
                     />
                 </Section>
+                )}
 
                 {/* Other Personal Information */}
 
@@ -1009,7 +1140,11 @@ export function ResidentRegistrationForm({
 
                 <Section title="Government Assistance">
                     <FormSelect
-                        label="Government Assistance Program *"
+                        label={
+                            mode === "household-member"
+                                ? "Government Assistance Program"
+                                : "Government Assistance Program *"
+                        }
                         value={form.govt_asst_progam}
                         options={options.govt_asst_programs}
                         onChange={(value) =>
@@ -1162,254 +1297,311 @@ export function ResidentRegistrationForm({
                     )}
                 </Section>
 
+                {mode === "household-member" && (
+                    <Section title="Household Relationship">
+                        <Text className="mb-4 text-sm leading-6 text-gray-500">
+                            Select the relationship of this family member to the
+                            household head. Their household address and membership
+                            will be determined from your existing household.
+                        </Text>
+
+                        <FormSelect
+                            label="Relationship to Household Head *"
+                            value={form.relationship_to_hh_head}
+                            options={options.household_relationships.filter(
+                                (option) => option.value !== "household_head"
+                            )}
+                            onChange={(value) =>
+                                setField("relationship_to_hh_head", String(value))
+                            }
+                        />
+                    </Section>
+                )}
+
                 {/* Household Information */}
+                {mode === "registration" && (
+                    <Section title="Household Information">
+                        <Text className="mb-4 text-sm text-gray-500">
+                            This information is self-reported. Your household
+                            assignment will be completed by the Barangay Secretary
+                            after verification.
+                        </Text>
 
-                <Section title="Household Information">
-                    <Text className="mb-4 text-sm text-gray-500">
-                        This information is self-reported. Your household
-                        assignment will be completed by the Barangay Secretary
-                        after verification.
-                    </Text>
+                        <FormSelect
+                            label="Relationship to Household Head *"
+                            value={form.relationship_to_hh_head}
+                            options={options.household_relationships}
+                            onChange={(value) => {
+                                const relationship = String(value);
 
-                    <FormSelect
-                        label="Relationship to Household Head *"
-                        value={form.relationship_to_hh_head}
-                        options={options.household_relationships}
-                        onChange={(value) => {
-                            const relationship = String(value);
+                                setForm((previous) => ({
+                                    ...previous,
+                                    relationship_to_hh_head: relationship,
+                                    requested_household_no:
+                                        relationship === "household_head"
+                                            ? ""
+                                            : previous.requested_household_no,
+                                }));
+                            }}
+                        />
 
-                            setForm((previous) => ({
-                                ...previous,
-                                relationship_to_hh_head: relationship,
-                                requested_household_no:
-                                    relationship === "household_head"
-                                        ? ""
-                                        : previous.requested_household_no,
-                            }));
-                        }}
-                    />
+                        {form.relationship_to_hh_head === "household_head" && (
+                            <>
+                                <Text className="mb-4 text-sm font-semibold text-green-800">
+                                    Proposed Household Details
+                                </Text>
 
-                    {form.relationship_to_hh_head === "household_head" && (
-                        <>
-                            <Text className="mb-4 text-sm font-semibold text-green-800">
-                                Proposed Household Details
-                            </Text>
-
-                            <InputField
-                                label="Household Name"
-                                value={
-                                    form.household_details?.household_name ??
-                                    ""
-                                }
-                                onChangeText={(value) =>
-                                    setHouseholdField("household_name", value)
-                                }
-                                placeholder="Enter household name (optional)"
-                            />
-
-                            <InputField
-                                label="Number of Families *"
-                                value={String(
-                                    form.household_details?.no_of_family ?? ""
-                                )}
-                                onChangeText={(value) =>
-                                    setHouseholdField(
-                                        "no_of_family",
-                                        value === "" ? 0 : Number(value)
-                                    )
-                                }
-                                keyboardType="numeric"
-                            />
-
-                            <InputField
-                                label="Number of Household Members *"
-                                value={String(
-                                    form.household_details?.no_of_hh_member ??
+                                <InputField
+                                    label="Household Name"
+                                    value={
+                                        form.household_details?.household_name ??
                                         ""
+                                    }
+                                    onChangeText={(value) =>
+                                        setHouseholdField("household_name", value)
+                                    }
+                                    placeholder="Enter household name (optional)"
+                                />
+
+                                <InputField
+                                    label="Number of Families *"
+                                    value={String(
+                                        form.household_details?.no_of_family ?? ""
+                                    )}
+                                    onChangeText={(value) =>
+                                        setHouseholdField(
+                                            "no_of_family",
+                                            value === "" ? 0 : Number(value)
+                                        )
+                                    }
+                                    keyboardType="numeric"
+                                />
+
+                                <InputField
+                                    label="Number of Household Members *"
+                                    value={String(
+                                        form.household_details?.no_of_hh_member ??
+                                            ""
+                                    )}
+                                    onChangeText={(value) =>
+                                        setHouseholdField(
+                                            "no_of_hh_member",
+                                            value === "" ? 0 : Number(value)
+                                        )
+                                    }
+                                    keyboardType="numeric"
+                                />
+
+                                <InputField
+                                    label="Number of Migrants *"
+                                    value={String(
+                                        form.household_details?.no_of_migrant ?? ""
+                                    )}
+                                    onChangeText={(value) =>
+                                        setHouseholdField(
+                                            "no_of_migrant",
+                                            value === "" ? 0 : Number(value)
+                                        )
+                                    }
+                                    keyboardType="numeric"
+                                />
+
+                                <FormSelect
+                                    label="Household Type *"
+                                    value={
+                                        form.household_details?.household_type ??
+                                        ""
+                                    }
+                                    options={options.household_types}
+                                    onChange={(value) =>
+                                        setHouseholdField(
+                                            "household_type",
+                                            String(value)
+                                        )
+                                    }
+                                />
+
+                                {form.household_details?.household_type ===
+                                    "others" && (
+                                    <InputField
+                                        label="Specify Household Type *"
+                                        value={
+                                            form.household_details
+                                                ?.household_type_other ?? ""
+                                        }
+                                        onChangeText={(value) =>
+                                            setHouseholdField(
+                                                "household_type_other",
+                                                value
+                                            )
+                                        }
+                                    />
                                 )}
-                                onChangeText={(value) =>
-                                    setHouseholdField(
-                                        "no_of_hh_member",
-                                        value === "" ? 0 : Number(value)
-                                    )
-                                }
-                                keyboardType="numeric"
-                            />
 
-                            <InputField
-                                label="Number of Migrants *"
-                                value={String(
-                                    form.household_details?.no_of_migrant ?? ""
+                                <FormSelect
+                                    label="Tenure Status *"
+                                    value={
+                                        form.household_details?.tenure_status ?? ""
+                                    }
+                                    options={options.tenure_statuses}
+                                    onChange={(value) =>
+                                        setHouseholdField(
+                                            "tenure_status",
+                                            String(value)
+                                        )
+                                    }
+                                />
+
+                                {form.household_details?.tenure_status ===
+                                    "others" && (
+                                    <InputField
+                                        label="Specify Tenure Status *"
+                                        value={
+                                            form.household_details
+                                                ?.tenure_status_other ?? ""
+                                        }
+                                        onChangeText={(value) =>
+                                            setHouseholdField(
+                                                "tenure_status_other",
+                                                value
+                                            )
+                                        }
+                                    />
                                 )}
-                                onChangeText={(value) =>
-                                    setHouseholdField(
-                                        "no_of_migrant",
-                                        value === "" ? 0 : Number(value)
-                                    )
-                                }
-                                keyboardType="numeric"
-                            />
 
-                            <FormSelect
-                                label="Household Type *"
-                                value={
-                                    form.household_details?.household_type ??
-                                    ""
-                                }
-                                options={options.household_types}
-                                onChange={(value) =>
-                                    setHouseholdField(
-                                        "household_type",
-                                        String(value)
-                                    )
-                                }
-                            />
-
-                            {form.household_details?.household_type ===
-                                "others" && (
-                                <InputField
-                                    label="Specify Household Type *"
+                                <FormSelect
+                                    label="Household Unit *"
                                     value={
-                                        form.household_details
-                                            ?.household_type_other ?? ""
+                                        form.household_details?.household_unit ??
+                                        ""
                                     }
-                                    onChangeText={(value) =>
+                                    options={options.household_units}
+                                    onChange={(value) =>
                                         setHouseholdField(
-                                            "household_type_other",
-                                            value
+                                            "household_unit",
+                                            String(value)
                                         )
                                     }
                                 />
-                            )}
 
-                            <FormSelect
-                                label="Tenure Status *"
-                                value={
-                                    form.household_details?.tenure_status ?? ""
-                                }
-                                options={options.tenure_statuses}
-                                onChange={(value) =>
-                                    setHouseholdField(
-                                        "tenure_status",
-                                        String(value)
-                                    )
-                                }
-                            />
+                                {form.household_details?.household_unit ===
+                                    "others" && (
+                                    <InputField
+                                        label="Specify Household Unit *"
+                                        value={
+                                            form.household_details
+                                                ?.household_unit_other ?? ""
+                                        }
+                                        onChangeText={(value) =>
+                                            setHouseholdField(
+                                                "household_unit_other",
+                                                value
+                                            )
+                                        }
+                                    />
+                                )}
 
-                            {form.household_details?.tenure_status ===
-                                "others" && (
                                 <InputField
-                                    label="Specify Tenure Status *"
+                                    label="Total Household Monthly Income"
                                     value={
-                                        form.household_details
-                                            ?.tenure_status_other ?? ""
+                                        form.household_details?.monthly_income?.toString() ??
+                                        ""
                                     }
                                     onChangeText={(value) =>
                                         setHouseholdField(
-                                            "tenure_status_other",
-                                            value
+                                            "monthly_income",
+                                            value === "" ? null : Number(value)
                                         )
                                     }
+                                    keyboardType="numeric"
+                                    placeholder="Enter total household income"
                                 />
-                            )}
+                            </>
+                        )}
 
-                            <FormSelect
-                                label="Household Unit *"
-                                value={
-                                    form.household_details?.household_unit ??
-                                    ""
-                                }
-                                options={options.household_units}
-                                onChange={(value) =>
-                                    setHouseholdField(
-                                        "household_unit",
-                                        String(value)
-                                    )
-                                }
-                            />
-
-                            {form.household_details?.household_unit ===
-                                "others" && (
+                        {form.relationship_to_hh_head !== "" &&
+                            form.relationship_to_hh_head !== "household_head" && (
                                 <InputField
-                                    label="Specify Household Unit *"
-                                    value={
-                                        form.household_details
-                                            ?.household_unit_other ?? ""
-                                    }
+                                    label="Existing Household Number *"
+                                    value={form.requested_household_no ?? ""}
                                     onChangeText={(value) =>
-                                        setHouseholdField(
-                                            "household_unit_other",
-                                            value
-                                        )
+                                        setField("requested_household_no", value)
                                     }
+                                    placeholder="Enter your household number"
                                 />
                             )}
 
+                        <Text className="mb-3 mt-2 text-sm font-semibold text-green-800">
+                            Personal Income Information
+                        </Text>
+
+                        <FormSelect
+                            label="Source of Income"
+                            value={form.source_of_income}
+                            options={options.source_of_income}
+                            onChange={(value) =>
+                                setField("source_of_income", String(value))
+                            }
+                        />
+
+                        {form.source_of_income === "others" && (
                             <InputField
-                                label="Total Household Monthly Income"
-                                value={
-                                    form.household_details?.monthly_income?.toString() ??
-                                    ""
-                                }
+                                label="Specify Source of Income *"
+                                value={form.source_of_income_other ?? ""}
                                 onChangeText={(value) =>
-                                    setHouseholdField(
-                                        "monthly_income",
-                                        value === "" ? null : Number(value)
-                                    )
+                                    setField("source_of_income_other", value)
                                 }
-                                keyboardType="numeric"
-                                placeholder="Enter total household income"
-                            />
-                        </>
-                    )}
-
-                    {form.relationship_to_hh_head !== "" &&
-                        form.relationship_to_hh_head !== "household_head" && (
-                            <InputField
-                                label="Existing Household Number *"
-                                value={form.requested_household_no ?? ""}
-                                onChangeText={(value) =>
-                                    setField("requested_household_no", value)
-                                }
-                                placeholder="Enter your household number"
                             />
                         )}
 
-                    <Text className="mb-3 mt-2 text-sm font-semibold text-green-800">
-                        Personal Income Information
-                    </Text>
-
-                    <FormSelect
-                        label="Source of Income"
-                        value={form.source_of_income}
-                        options={options.source_of_income}
-                        onChange={(value) =>
-                            setField("source_of_income", String(value))
-                        }
-                    />
-
-                    {form.source_of_income === "others" && (
                         <InputField
-                            label="Specify Source of Income *"
-                            value={form.source_of_income_other ?? ""}
+                            label="Personal Monthly Income"
+                            value={form.monthly_income?.toString() ?? ""}
                             onChangeText={(value) =>
-                                setField("source_of_income_other", value)
+                                setField(
+                                    "monthly_income",
+                                    value === "" ? null : Number(value)
+                                )
+                            }
+                            keyboardType="numeric"
+                        />
+                    </Section>
+                )}
+
+                {(mode === "profile" || mode === "household-member") && (
+                    <Section title="Personal Income Information">
+                        <FormSelect
+                            label="Source of Income"
+                            value={form.source_of_income}
+                            options={options.source_of_income}
+                            onChange={(value) =>
+                                setField("source_of_income", String(value))
                             }
                         />
-                    )}
 
-                    <InputField
-                        label="Personal Monthly Income"
-                        value={form.monthly_income?.toString() ?? ""}
-                        onChangeText={(value) =>
-                            setField(
-                                "monthly_income",
-                                value === "" ? null : Number(value)
-                            )
-                        }
-                        keyboardType="numeric"
-                    />
-                </Section>
+                        {form.source_of_income === "others" && (
+                            <InputField
+                                label="Specify Source of Income *"
+                                value={form.source_of_income_other ?? ""}
+                                onChangeText={(value) =>
+                                    setField("source_of_income_other", value)
+                                }
+                            />
+                        )}
+
+                        <InputField
+                            label="Personal Monthly Income"
+                            value={form.monthly_income?.toString() ?? ""}
+                            onChangeText={(value) =>
+                                setField(
+                                    "monthly_income",
+                                    value === "" ? null : Number(value)
+                                )
+                            }
+                            keyboardType="numeric"
+                        />
+                    </Section>
+                )}
 
                 {/* Optional additional fields */}
                 {footer}

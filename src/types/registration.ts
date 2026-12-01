@@ -128,3 +128,22 @@ export type ResidentRegistrationResubmissionPayload = Omit<
     | "password_confirmation"
     | "email_address"
 >;
+
+export type StoreHouseholdMemberPayload = Omit<
+    RegisterResidentPayload,
+    | "verification_token"
+    | "password"
+    | "password_confirmation"
+    | "region_id"
+    | "province_id"
+    | "city_id"
+    | "barangay_id"
+    | "sitio_purok_id"
+    | "sitio_purok"
+    | "house_no"
+    | "street_name"
+    | "subdivision"
+    | "zip_code"
+    | "requested_household_no"
+    | "household_details"
+>;

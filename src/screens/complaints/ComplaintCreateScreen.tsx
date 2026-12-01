@@ -889,6 +889,7 @@ export function ComplaintCreateScreen({
     return (
 
         <SafeAreaView
+            edges={["left", "right", "bottom"]}
             className="flex-1 bg-gray-100"
         >
 
@@ -902,29 +903,6 @@ export function ComplaintCreateScreen({
                 py-4
             ">
 
-                <TouchableOpacity
-                    onPress={() =>
-                        navigation.goBack()
-                    }
-                    disabled={submitting}
-                    className="
-                        mr-4
-                        h-10
-                        w-10
-                        items-center
-                        justify-center
-                        rounded-full
-                        bg-green-700
-                    "
-                >
-
-                    <XMarkIcon
-                        color="white"
-                        size={22}
-                    />
-
-                </TouchableOpacity>
-
                 <View className="flex-1">
 
                     <Text className="
@@ -932,7 +910,7 @@ export function ComplaintCreateScreen({
                         font-bold
                         text-white
                     ">
-                        Submit Complaint
+                        Complaint Form
                     </Text>
 
                     <Text className="

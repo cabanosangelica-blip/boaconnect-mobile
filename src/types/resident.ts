@@ -1,5 +1,6 @@
 export interface ResidentSector {
-    id: number;
+    sector_id: number;
+    registered: boolean;
     sector_name: string;
 }
 
@@ -13,10 +14,13 @@ export interface ResidentHousehold {
     no_of_migrant?: number | null;
     household_no?: string | null;
     household_type?: string | number | null;
+    household_type_name?: string | null;
     household_type_other?: string | null;
     tenure_status?: string | number | null;
+    tenure_status_name?: string | null;
     tenure_status_other?: string | null;
     household_unit?: string | number | null;
+    household_unit_name?: string | null;
     household_unit_other?: string | null;
     household_name?: string | null;
     monthly_income?: number | null;
@@ -42,12 +46,7 @@ export interface ResidentHouseholdRegistration {
     rejection_reason?: string | null;
     requested_household_id?: number | null;
     household_details?: ResidentHouseholdDetails | null;
-    requested_household?: {
-        id: number;
-        household_no: string | null;
-        household_name?: string | null;
-        complete_address?: string | null;
-    } | null;
+    requested_household?: ResidentHousehold | null;
     reviewed_by?: number | null;
     reviewed_at?: string | null;
 }
@@ -69,7 +68,7 @@ export interface Resident {
     date_of_birth: string;
     age: number | null;
     place_of_birth?: string | null;
-    res_mother_upon_birth?: boolean | null;
+    res_mother_upon_birth?: string | null;
     sex: string;
     gender_name?: string | null;
     gender_other?: string | null;
@@ -81,6 +80,7 @@ export interface Resident {
     // Contact Information
     email_address?: string | null;
     mobile_no?: string | null;
+    has_profile_photo: boolean;
     tel_no?: string | null;
     nationality_name: string;
 
@@ -149,4 +149,6 @@ export interface Resident {
     source_of_income?: string | null;
 
     household_registration?: ResidentHouseholdRegistration | null;
+
+    updated_at: string;
 }
