@@ -12,6 +12,7 @@ import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FormSelect } from "@/components/common/FormSelect";
 import { useRegistrationOptions } from "@/hooks/useRegistrationOptions";
+import { LoadingView } from "../common/LoadingView";
 
 import type {
     SectorOption,
@@ -666,15 +667,7 @@ export function ResidentRegistrationForm({
     */
 
     if (loadingOptions) {
-        return (
-            <SafeAreaView className="flex-1 items-center justify-center bg-gray-50">
-                <ActivityIndicator size="large" color="#166534" />
-
-                <Text className="mt-3 text-gray-500">
-                    Loading form options...
-                </Text>
-            </SafeAreaView>
-        );
+        return <LoadingView message="Loading form options..." />;
     }
 
     if (optionsError || !options) {

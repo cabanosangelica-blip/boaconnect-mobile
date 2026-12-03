@@ -51,6 +51,7 @@ import type {
     DocumentRequestAttachment,
 } from "@/types/documentRequest";
 
+import { LoadingView } from "@/components/common/LoadingView";
 
 // -----------------------------------------------------------------------------
 // Navigation Types
@@ -204,9 +205,9 @@ export function DocumentDetailsScreen() {
                 response.data.data
             );
 
-            console.log(
-                response.data.data
-            );
+            // console.log(
+            //     response.data.data
+            // );
 
         } catch (error: any) {
 
@@ -756,33 +757,7 @@ export function DocumentDetailsScreen() {
     // -------------------------------------------------------------------------
 
     if (loading) {
-
-        return (
-            <SafeAreaView
-                className="
-                    flex-1
-                    items-center
-                    justify-center
-                    bg-gray-100
-                "
-            >
-
-                <ActivityIndicator
-                    size="large"
-                    color="#166534"
-                />
-
-                <Text
-                    className="
-                        mt-3
-                        text-gray-500
-                    "
-                >
-                    Loading document request...
-                </Text>
-
-            </SafeAreaView>
-        );
+        return <LoadingView message="Loading document request..." />;
     }
 
 

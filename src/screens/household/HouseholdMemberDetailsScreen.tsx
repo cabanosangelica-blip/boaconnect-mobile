@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import {
-    ActivityIndicator,
     Pressable,
     Text,
     View,
@@ -17,6 +16,7 @@ import householdService from "@/services/household.service";
 import { ResidentDetails } from "@/components/resident/ResidentDetails";
 
 import type { AppStackScreenProps } from "@/navigation/AppNavigator";
+import { LoadingView } from "@/components/common/LoadingView";
 
 type Props = AppStackScreenProps<"HouseholdMemberDetails">;
 
@@ -74,16 +74,9 @@ export function HouseholdMemberDetailsScreen({
         return (
             <SafeAreaView
                 edges={["left", "right", "bottom"]}
-                className="flex-1 items-center justify-center bg-gray-50"
+                className="flex-1 bg-gray-50"
             >
-                <ActivityIndicator
-                    size="large"
-                    color="#166534"
-                />
-
-                <Text className="mt-3 text-sm text-gray-500">
-                    Loading resident information...
-                </Text>
+                <LoadingView message="Loading resident information..." />
             </SafeAreaView>
         );
     }

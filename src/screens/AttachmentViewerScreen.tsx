@@ -33,6 +33,7 @@ import type {
 
 import documentRequestService from "@/services/documentRequest.service";
 import complaintService from "@/services/complaint.service";
+import { LoadingView } from "@/components/common/LoadingView";
 
 type AttachmentViewerRouteProp =
     RouteProp<
@@ -257,30 +258,7 @@ export function AttachmentViewerScreen() {
             <View className="flex-1">
 
                 {loading && (
-                    <View
-                        className="
-                            flex-1
-                            items-center
-                            justify-center
-                        "
-                    >
-
-                        <ActivityIndicator
-                            size="large"
-                            color="#ffffff"
-                        />
-
-                        <Text
-                            className="
-                                mt-3
-                                text-sm
-                                text-gray-300
-                            "
-                        >
-                            Loading attachment...
-                        </Text>
-
-                    </View>
+                    <LoadingView message="Loading attachment..." />
                 )}
 
                 {!loading &&

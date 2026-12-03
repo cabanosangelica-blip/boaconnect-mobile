@@ -1,5 +1,4 @@
 import {
-    ActivityIndicator,
     Alert,
     RefreshControl,
     ScrollView,
@@ -24,10 +23,6 @@ import type {
     NativeStackNavigationProp,
 } from "@react-navigation/native-stack";
 
-import {
-    ArrowLeftIcon,
-} from "react-native-heroicons/outline";
-
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import complaintService from "@/services/complaint.service";
@@ -39,6 +34,8 @@ import type {
 import type {
     AppStackParamList,
 } from "@/navigation/AppNavigator";
+
+import { LoadingView } from "@/components/common/LoadingView";
 
 type ComplaintDetailsRouteProp =
     RouteProp<
@@ -155,24 +152,7 @@ export function ComplaintDetailsScreen() {
     }, [loadComplaint]);
 
     if (loading) {
-
-        return (
-
-            <SafeAreaView
-                className="
-                    flex-1
-                    items-center
-                    justify-center
-                    bg-gray-100
-                "
-            >
-
-                <ActivityIndicator />
-
-            </SafeAreaView>
-
-        );
-
+        return <LoadingView message="Loading complaint details..." />;
     }
 
     if (!complaint) {

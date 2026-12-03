@@ -26,6 +26,7 @@ import { useFocusEffect, useNavigation, } from "@react-navigation/native";
 
 import { useAuth } from "@/hooks/useAuth";
 import householdService from "@/services/household.service";
+import { LoadingView } from "@/components/common/LoadingView";
 
 import type {
     HouseholdMember,
@@ -326,19 +327,12 @@ export function HouseholdScreen() {
 
                 {/* Loading */}
                 {loading ? (
-
                     <View className="items-center rounded-2xl bg-white py-12">
 
-                        <ActivityIndicator
-                            size="large"
-                            color="#166534"
-                        />
-
-                        <Text className="mt-3 text-sm text-gray-500">
-                            Loading household members...
-                        </Text>
+                        <LoadingView message="Loading household information and members..." />
 
                     </View>
+                    
 
                 ) : error ? (
 

@@ -27,6 +27,7 @@ import {
 } from "../../services/notification.service";
 
 import { COLORS } from "@/constants/colors";
+import { LoadingView } from "@/components/common/LoadingView";
 
 interface NotificationScreenProps {
     navigation: any;
@@ -261,14 +262,7 @@ export function NotificationScreen({
     };
 
     if (loading && notifications.length === 0) {
-        return (
-            <SafeAreaView className="flex-1 items-center justify-center bg-gray-100">
-                <ActivityIndicator
-                    size="large"
-                    color={COLORS.FOREST_GREEN}
-                />
-            </SafeAreaView>
-        );
+        return <LoadingView message="Loading notifications..." />;
     }
 
     return (

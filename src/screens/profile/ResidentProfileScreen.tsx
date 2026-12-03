@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
+import { LoadingView } from "@/components/common/LoadingView";
 
 import { useAuth } from "@/hooks/useAuth";
 
@@ -79,15 +80,7 @@ export function ResidentProfileScreen() {
     };
 
     if (!resident || !initialValues) {
-        return (
-            <SafeAreaView className="flex-1 items-center justify-center bg-gray-50">
-                <ActivityIndicator size="large" color="#166534" />
-
-                <Text className="mt-3 text-gray-500">
-                    Loading your profile...
-                </Text>
-            </SafeAreaView>
-        );
+        return <LoadingView message="Loading your profile..." />;
     }
 
     return (

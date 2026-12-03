@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import { LoadingView } from "@/components/common/LoadingView";
 import { useFocusEffect } from "@react-navigation/native";
 
 import {
@@ -90,22 +90,7 @@ export function ComplaintListScreen({ navigation }: any) {
     }
 
     if (loading) {
-
-        return (
-            <SafeAreaView
-                className="
-                    flex-1
-                    items-center
-                    justify-center
-                    bg-gray-100
-                "
-            >
-
-                <ActivityIndicator />
-
-            </SafeAreaView>
-        );
-
+        return <LoadingView message="Loading complaint list..." />;
     }
 
     return (

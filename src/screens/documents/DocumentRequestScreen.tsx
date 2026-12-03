@@ -41,6 +41,7 @@ import type {
 } from "@/types/documentRequest";
 
 import type { AppStackParamList } from "@/navigation/AppNavigator";
+import { FormSelect } from "@/components/common/FormSelect";
 
 export function DocumentRequestScreen() {
 
@@ -84,14 +85,6 @@ export function DocumentRequestScreen() {
 
     const [submitting, setSubmitting] = useState(false);
 
-    const [showHouseholdMembers, setShowHouseholdMembers] = useState(false);
-
-    const [showDocumentTypes, setShowDocumentTypes] = useState(false);
-
-    const [showFieldOptions, setShowFieldOptions] = useState(false);
-
-    const [activeField, setActiveField] = useState<DocumentTypeField | null>(null);
-
     useEffect(() => {
 
         loadHouseholdMembers();
@@ -119,8 +112,10 @@ export function DocumentRequestScreen() {
             const response = await householdService.getMembers();
             console.log(response.data.data);
 
+            const members = response.data.data?.members;
+
             setHouseHoldMembers(
-                response.data.data
+                Array.isArray(members) ? members : []
             );
 
         } catch (error: any) {
@@ -548,30 +543,6 @@ export function DocumentRequestScreen() {
         return fieldValues[field.field_key];
     }
 
-    function openFieldOptions(
-        field: DocumentTypeField
-    ) {
-        setActiveField(field);
-        setShowFieldOptions(true);
-    }
-
-    function closeFieldOptions() {
-        setShowFieldOptions(false);
-        setActiveField(null);
-    }
-
-    function selectFieldOption(
-        field: DocumentTypeField,
-        option: DocumentTypeFieldOption
-    ) {
-        handleFieldChange(
-            field.field_key,
-            option.value
-        );
-
-        closeFieldOptions();
-    }
-
     function renderDocumentField(
         field: DocumentTypeField
     ) {
@@ -772,60 +743,28 @@ export function DocumentRequestScreen() {
             |--------------------------------------------------------------------------
             */
 
-            case "select": {
-
-                const selectedOption =
-                    field.options?.find(
-                        option =>
-                            String(
-                                option.value
-                            ) ===
-                            String(value)
-                    );
-
+            case "select":
                 return (
-                    <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={() =>
-                            openFieldOptions(field)
+                    <FormSelect
+                        label={field.name}
+                        showLabel={false}
+                        value={
+                            Array.isArray(value)
+                                ? ""
+                                : value ?? ""
                         }
-
-                        className="
-                            flex-row
-                            items-center
-                            justify-between
-                            rounded-xl
-                            border
-                            border-gray-300
-                            bg-white
-                            px-4
-                            py-3
-                        "
-                    >
-
-                        <Text
-                            className={
-                                selectedOption
-                                    ? "text-gray-900"
-                                    : "text-gray-400"
-                            }
-                        >
-                            {
-                                selectedOption
-                                    ? selectedOption.label
-                                    : `Select ${field.name}`
-                            }
-                        </Text>
-
-                        <ChevronDownIcon
-                            size={20}
-                            color="#6B7280"
-                        />
-
-                    </TouchableOpacity>
+                        options={(field.options ?? []).map((option) => ({
+                            name: option.label,
+                            value: option.value,
+                        }))}
+                        onChange={(selectedValue) =>
+                            handleFieldChange(
+                                field.field_key,
+                                selectedValue as string | number
+                            )
+                        }
+                    />
                 );
-            }
-
 
             /*
             |--------------------------------------------------------------------------
@@ -1106,60 +1045,7 @@ export function DocumentRequestScreen() {
                 }}
             >
 
-                {/* Requester */}
-
-                {/* <View className="
-                    mb-5
-                    rounded-2xl
-                    bg-white
-                    p-5
-                ">
-
-                    <Text className="
-                        mb-3
-                        text-lg
-                        font-semibold
-                        text-gray-900
-                    ">
-                        Request Information
-                    </Text>
-
-                    <Text className="
-                        mb-1
-                        text-sm
-                        text-gray-500
-                    ">
-                        Requested For
-                    </Text>
-
-                    <View className="
-                        rounded-xl
-                        border
-                        border-gray-200
-                        bg-gray-50
-                        px-4
-                        py-3
-                    ">
-
-                        <Text className="
-                            text-base
-                            font-medium
-                            text-gray-900
-                        ">
-                            {resident?.full_name ?? "-"}
-                        </Text>
-
-                        <Text className="
-                            mt-1
-                            text-sm
-                            text-gray-500
-                        ">
-                            Myself
-                        </Text>
-
-                    </View>
-
-                </View> */}
+                {/* Requester For */}
 
                 <View className="
                     mb-5
@@ -1177,62 +1063,22 @@ export function DocumentRequestScreen() {
                         Request Information
                     </Text>
 
-                    <Text className="
-                        mb-2
-                        text-sm
-                        font-medium
-                        text-gray-700
-                    ">
-                        Requested For
-                    </Text>
-
-                    <TouchableOpacity
-                        disabled={loading}
-                        onPress={() =>
-                            setShowHouseholdMembers(true)
-                        }
-                        className="
-                            flex-row
-                            items-center
-                            justify-between
-                            rounded-xl
-                            border
-                            border-gray-200
-                            bg-gray-50
-                            px-4
-                            py-4
-                        "
-                    >
-
-                        <Text
-                            className={
-                                selectedHouseholdMember
-                                    ? "text-base text-gray-900"
-                                    : "text-base text-gray-400"
-                            }
-                        >
-
-                            {loading
-
-                                ? "Loading household members..."
-
-                                : selectedHouseholdMember?.full_name ??
-                                "Select household member"
-
-                            }
-
-                        </Text>
-
-                        {!loading && (
-
-                            <ChevronDownIcon
-                                color="#6b7280"
-                                size={20}
-                            />
-
-                        )}
-
-                    </TouchableOpacity>
+                    <FormSelect
+                        label="Requested For *"
+                        value={residentId ?? ""}
+                        options={houseHoldMembers.map((member) => ({
+                            name: member.full_name,
+                            value: member.id,
+                        }))}
+                        disabled={loading || houseHoldMembers.length === 0}
+                        onChange={(value) => {
+                            setResidentId(Number(value));
+                            setDocumentTypeId(null);
+                            setDocumentTypes([]);
+                            setFieldValues({});
+                            setAttachments({});
+                        }}
+                    />
 
                 </View>
 
@@ -1254,66 +1100,24 @@ export function DocumentRequestScreen() {
                         Document
                     </Text>
 
-                    <Text className="
-                        mb-2
-                        text-sm
-                        font-medium
-                        text-gray-700
-                    ">
-                        Document Type
-                    </Text>
-
-                    <TouchableOpacity
-                        disabled={loading || !residentId}
-                        onPress={() =>
-                            setShowDocumentTypes(true)
+                    <FormSelect
+                        label="Document Type *"
+                        value={documentTypeId ?? ""}
+                        options={documentTypes.map((documentType) => ({
+                            name: documentType.name,
+                            value: documentType.id,
+                        }))}
+                        disabled={
+                            loading ||
+                            !residentId ||
+                            documentTypes.length === 0
                         }
-                        className="
-                            flex-row
-                            items-center
-                            justify-between
-                            rounded-xl
-                            border
-                            border-gray-200
-                            bg-gray-50
-                            px-4
-                            py-4
-                        "
-                    >
-
-                        <Text
-                            className={
-                                selectedDocumentType
-                                    ? "text-base text-gray-900"
-                                    : "text-base text-gray-400"
-                            }
-                        >
-
-                            {loading
-
-                                ? "Loading document types..."
-
-                                : !residentId
-
-                                    ? "Select household member first"
-
-                                    : selectedDocumentType?.name ??
-                                    "Select document type"
-
-                            }
-
-                        </Text>
-
-                        {!loading && residentId && (
-
-                            <ChevronDownIcon
-                                color="#6b7280"
-                                size={20}
-                            />
-
-                        )}
-
-                    </TouchableOpacity>
+                        onChange={(value) => {
+                            setDocumentTypeId(Number(value));
+                            setFieldValues({});
+                            setAttachments({});
+                        }}
+                    />
 
                 </View>
 
@@ -1594,7 +1398,7 @@ export function DocumentRequestScreen() {
                         font-semibold
                         text-gray-900
                     ">
-                        Purpose
+                        Purpose <Text className="text-red-500">*</Text>
                     </Text>
 
                     <TextInput
@@ -1950,386 +1754,6 @@ export function DocumentRequestScreen() {
                 </TouchableOpacity>
 
             </ScrollView>
-
-            {/* Household Member Modal */}
-
-            <Modal
-                visible={showHouseholdMembers}
-                transparent
-                animationType="slide"
-                onRequestClose={() =>
-                    setShowHouseholdMembers(false)
-                }
-            >
-
-                <View className="
-                    flex-1
-                    justify-end
-                    bg-black/40
-                ">
-
-                    <View className="
-                        max-h-[70%]
-                        rounded-t-3xl
-                        bg-white
-                        p-5
-                    ">
-
-                        <View className="
-                            mb-4
-                            flex-row
-                            items-center
-                            justify-between
-                        ">
-
-                            <Text className="
-                                text-xl
-                                font-bold
-                                text-gray-900
-                            ">
-                                Select Member
-                            </Text>
-
-                            <TouchableOpacity
-                                onPress={() =>
-                                    setShowHouseholdMembers(false)
-                                }
-                            >
-
-                                <XMarkIcon
-                                    color="#374151"
-                                    size={24}
-                                />
-
-                            </TouchableOpacity>
-
-                        </View>
-
-                        <ScrollView>
-
-                            {houseHoldMembers.map(
-                                houseHoldMember => (
-
-                                    <TouchableOpacity
-                                        key={
-                                            houseHoldMember.id
-                                        }
-                                        onPress={() => {
-
-                                            setResidentId(
-                                                houseHoldMember.id
-                                            );
-
-                                            setDocumentTypeId(null);
-
-                                            setDocumentTypes([]);
-
-                                            setFieldValues({});
-
-                                            setAttachments({});
-
-                                            setShowHouseholdMembers(
-                                                false
-                                            );
-
-                                        }}
-                                        className="
-                                            mb-2
-                                            rounded-xl
-                                            border
-                                            border-gray-200
-                                            bg-gray-50
-                                            px-4
-                                            py-4
-                                        "
-                                    >
-
-                                        <Text className="
-                                            text-base
-                                            font-semibold
-                                            text-gray-900
-                                        ">
-                                            {
-                                                houseHoldMember.full_name
-                                            }
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                )
-                            )}
-
-                        </ScrollView>
-
-                    </View>
-
-                </View>
-
-            </Modal>
-
-            {/* Document Type Modal */}
-
-            <Modal
-                visible={showDocumentTypes}
-                transparent
-                animationType="slide"
-                onRequestClose={() =>
-                    setShowDocumentTypes(false)
-                }
-            >
-
-                <View className="
-                    flex-1
-                    justify-end
-                    bg-black/40
-                ">
-
-                    <View className="
-                        max-h-[70%]
-                        rounded-t-3xl
-                        bg-white
-                        p-5
-                    ">
-
-                        <View className="
-                            mb-4
-                            flex-row
-                            items-center
-                            justify-between
-                        ">
-
-                            <Text className="
-                                text-xl
-                                font-bold
-                                text-gray-900
-                            ">
-                                Select Document
-                            </Text>
-
-                            <TouchableOpacity
-                                onPress={() =>
-                                    setShowDocumentTypes(false)
-                                }
-                            >
-
-                                <XMarkIcon
-                                    color="#374151"
-                                    size={24}
-                                />
-
-                            </TouchableOpacity>
-
-                        </View>
-
-                        <ScrollView>
-
-                            {documentTypes.map(
-                                documentType => (
-
-                                    <TouchableOpacity
-                                        key={
-                                            documentType.id
-                                        }
-                                        onPress={() => {
-
-                                            setDocumentTypeId(
-                                                documentType.id
-                                            );
-                                            setFieldValues({});
-                                            setAttachments({});
-                                            setShowDocumentTypes(
-                                                false
-                                            );
-
-                                        }}
-                                        className="
-                                            mb-2
-                                            rounded-xl
-                                            border
-                                            border-gray-200
-                                            bg-gray-50
-                                            px-4
-                                            py-4
-                                        "
-                                    >
-
-                                        <Text className="
-                                            text-base
-                                            font-semibold
-                                            text-gray-900
-                                        ">
-                                            {
-                                                documentType.name
-                                            }
-                                        </Text>
-
-                                        {documentType.description && (
-
-                                            <Text className="
-                                                mt-1
-                                                text-sm
-                                                text-gray-500
-                                            ">
-                                                {
-                                                    documentType.description
-                                                }
-                                            </Text>
-
-                                        )}
-
-                                    </TouchableOpacity>
-
-                                )
-                            )}
-
-                        </ScrollView>
-
-                    </View>
-
-                </View>
-
-            </Modal>
-
-            <Modal
-                visible={showFieldOptions}
-                transparent
-                animationType="slide"
-                onRequestClose={
-                    closeFieldOptions
-                }
-            >
-                <View className="flex-1 justify-end bg-black/40">
-
-                    <View
-                        className="
-                            max-h-[75%]
-                            rounded-t-3xl
-                            bg-white
-                            px-5
-                            pb-8
-                            pt-5
-                        "
-                    >
-
-                        <View
-                            className="
-                                mb-4
-                                flex-row
-                                items-center
-                                justify-between
-                            "
-                        >
-
-                            <Text
-                                className="
-                                    text-lg
-                                    font-bold
-                                    text-gray-900
-                                "
-                            >
-                                {activeField?.name}
-                            </Text>
-
-                            <TouchableOpacity
-                                onPress={
-                                    closeFieldOptions
-                                }
-                                className="
-                                    rounded-full
-                                    bg-gray-100
-                                    p-2
-                                "
-                            >
-                                <XMarkIcon
-                                    size={22}
-                                    color="#374151"
-                                />
-                            </TouchableOpacity>
-
-                        </View>
-
-                        {/* <ScrollView
-                            showsVerticalScrollIndicator={false}
-                        > */}
-
-                            <FlatList
-                                data={activeField?.options ?? []}
-                                keyExtractor={option =>
-                                    String(option.value)
-                                }
-                                renderItem={({ item: option }) => {
-                                    const currentValue =
-                                        activeField
-                                            ? fieldValues[
-                                                activeField.field_key
-                                            ]
-                                            : undefined;
-
-                                    const selected =
-                                        String(currentValue) ===
-                                        String(option.value);
-
-                                    return (
-                                        <TouchableOpacity
-                                            onPress={() => {
-                                                if (activeField) {
-                                                    selectFieldOption(
-                                                        activeField,
-                                                        option
-                                                    );
-                                                }
-                                            }}
-                                            className="
-                                                border-b
-                                                border-gray-100
-                                                px-5
-                                                py-4
-                                            "
-                                        >
-                                            <Text
-                                                className={
-                                                    selected
-                                                        ? "font-semibold text-green-700"
-                                                        : "text-base text-gray-800"
-                                                }
-                                            >
-                                                {option.label}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    );
-                                }}
-                                initialNumToRender={15}
-                                maxToRenderPerBatch={15}
-                                windowSize={10}
-                                keyboardShouldPersistTaps="handled"
-                            />
-
-                            {(
-                                activeField
-                                    ?.options?.length ?? 0
-                            ) === 0 && (
-
-                                <View className="py-8">
-
-                                    <Text
-                                        className="
-                                            text-center
-                                            text-gray-500
-                                        "
-                                    >
-                                        No options available.
-                                    </Text>
-
-                                </View>
-
-                            )}
-
-                        {/* </ScrollView> */}
-
-                    </View>
-
-                </View>
-            </Modal>
 
         </SafeAreaView>
 

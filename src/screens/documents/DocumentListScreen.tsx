@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
+import { LoadingView } from "@/components/common/LoadingView";
 
 import documentRequestService from "../../services/documentRequest.service";
 
@@ -64,13 +65,7 @@ export function DocumentListScreen({ navigation }: any) {
 
     if (loading) {
 
-        return (
-            <SafeAreaView
-                className="flex-1 items-center justify-center bg-gray-100"
-            >
-                <ActivityIndicator />
-            </SafeAreaView>
-        );
+        return <LoadingView message="Loading document request list..." />;
 
     }
 

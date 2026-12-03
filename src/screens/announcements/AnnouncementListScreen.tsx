@@ -32,6 +32,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { announcementService } from "@/services/announcement.service";
 
 import type { Announcement } from "@/services/announcement.service";
+import { LoadingView } from "@/components/common/LoadingView";
 
 type AnnouncementNavigationProp =
     NativeStackNavigationProp<AppStackParamList>;
@@ -294,6 +295,10 @@ export function AnnouncementListScreen() {
         />
     );
 
+    if (loading) {
+        return <LoadingView message="Loading announcement list..." />;
+    }
+
     return (
         <View className="flex-1 bg-gray-100">
             <FlatList
@@ -333,7 +338,7 @@ export function AnnouncementListScreen() {
                     ) : null
                 }
                 ListFooterComponent={
-                    loading || loadingMore ? (
+                    loadingMore ? (
                         <View className="items-center py-5">
                             <ActivityIndicator color="#166534" />
                         </View>

@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from "react";
 
 import {
-    ActivityIndicator,
     RefreshControl,
     ScrollView,
     Text,
@@ -23,6 +22,8 @@ import barangayOfficialService from "@/services/barangay-official.service";
 import type {
     BarangayOfficial,
 } from "@/types/barangay-official";
+
+import { LoadingView } from "@/components/common/LoadingView";
 
 export function BarangayOfficialsScreen() {
 
@@ -82,8 +83,10 @@ export function BarangayOfficialsScreen() {
     );
 
     return (
-        <SafeAreaView className="flex-1 bg-gray-100">
-
+        <SafeAreaView edges={["left", "right", "bottom"]} className="flex-1 bg-gray-100">
+            {loading ? (
+                <LoadingView message="Loading barangay officials..." />
+            ) : (
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 refreshControl={
@@ -141,22 +144,7 @@ export function BarangayOfficialsScreen() {
                 </View>
 
                 {/* Loading */}
-                {loading ? (
-
-                    <View className="items-center rounded-2xl bg-white py-12">
-
-                        <ActivityIndicator
-                            size="large"
-                            color="#166534"
-                        />
-
-                        <Text className="mt-3 text-sm text-gray-500">
-                            Loading barangay officials...
-                        </Text>
-
-                    </View>
-
-                ) : error ? (
+                {error ? (
 
                     /* Error */
                     <View className="items-center rounded-2xl border border-red-100 bg-white px-5 py-10">
@@ -210,6 +198,7 @@ export function BarangayOfficialsScreen() {
                 )}
 
             </ScrollView>
+            )}
 
         </SafeAreaView>
     );

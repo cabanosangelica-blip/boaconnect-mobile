@@ -17,6 +17,7 @@ interface FormSelectProps {
     placeholder?: string;
     disabled?: boolean;
     error?: string;
+    showLabel?: boolean;
     onChange: (value: string | number | boolean) => void;
 }
 
@@ -27,6 +28,7 @@ export function FormSelect({
     placeholder = "Select an option",
     disabled = false,
     error,
+    showLabel = true,
     onChange,
 }: FormSelectProps) {
     const [visible, setVisible] = useState(false);
@@ -50,9 +52,14 @@ export function FormSelect({
 
     return (
         <View className="mb-4">
-            <Text className="mb-2 text-sm font-medium text-gray-700">
-                {label}
-            </Text>
+            {showLabel && (
+                <Text className="mb-2 text-sm font-medium text-gray-700">
+                    {label.replace(/\s*\*$/, "")}
+                    {label.trim().endsWith("*") && (
+                        <Text className="text-red-500"> *</Text>
+                    )}
+                </Text>
+            )}
 
             <Pressable
                 disabled={disabled}
@@ -80,7 +87,7 @@ export function FormSelect({
                     <View className="max-h-[75%] rounded-t-3xl bg-white p-5">
                         <View className="mb-4 flex-row items-center justify-between">
                             <Text className="text-lg font-bold text-gray-900">
-                                {label}
+                                {label.replace(/\s*\*$/, "")}
                             </Text>
 
                             <Pressable onPress={() => setVisible(false)}>

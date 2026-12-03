@@ -28,6 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { announcementService } from "@/services/announcement.service";
 
 import type { Announcement } from "@/services/announcement.service";
+import { LoadingView } from "@/components/common/LoadingView";
 
 type DetailsRoute = RouteProp<
     AppStackParamList,
@@ -195,17 +196,7 @@ export function AnnouncementDetailsScreen() {
     }
 
     if (loading) {
-        return (
-            <SafeAreaView className="flex-1 items-center justify-center bg-gray-100">
-                <ActivityIndicator
-                    size="large"
-                    color="#166534"
-                />
-                <Text className="mt-3 text-gray-500">
-                    Loading announcement...
-                </Text>
-            </SafeAreaView>
-        );
+        return <LoadingView message="Loading announcement..." />;
     }
 
     if (!announcement) {
