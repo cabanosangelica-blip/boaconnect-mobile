@@ -8,6 +8,7 @@ import {
     Alert,
     Image,
     Pressable,
+    Linking,
 } from "react-native";
 import axios from "axios";
 import { useNavigation } from "@react-navigation/native";
@@ -29,6 +30,20 @@ export function LoginScreen() {
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    const FORGOT_PASSWORD_URL =
+    "https://boaconnect.vercel.app/forgot-password?source=mobile";
+
+    const handleForgotPassword = async () => {
+        try {
+            await Linking.openURL(FORGOT_PASSWORD_URL);
+        } catch {
+            Alert.alert(
+                "Unable to Open Page",
+                "Could not open the password reset page. Please try again.",
+            );
+        }
+    };
 
     const handleLogin = async () => {
         if (!username.trim()) {
@@ -148,6 +163,18 @@ export function LoginScreen() {
                                 <EyeIcon size={21} color="#164B35" />
                             )}
                         </Pressable>
+                    </View>
+
+                    {/* Forgot Password */}
+                    <View className="mb-5 -mt-3 items-end">
+                        <TouchableOpacity
+                            onPress={handleForgotPassword}
+                            activeOpacity={0.7}
+                        >
+                            <Text className="text-sm font-semibold text-[#2e6f40]">
+                                Forgot Password?
+                            </Text>
+                        </TouchableOpacity>
                     </View>
 
                     {/* Sign In */}

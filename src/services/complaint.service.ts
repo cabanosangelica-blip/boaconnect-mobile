@@ -37,7 +37,7 @@ const complaintService = {
         attachmentUuid: string
     ) {
         return api.get(
-            `/complaints/${complaintId}/attachments/${attachmentUuid}/view`,
+            `/resident/complaints/${complaintId}/attachments/${attachmentUuid}/view`,
             {
                 responseType: "arraybuffer",
             }

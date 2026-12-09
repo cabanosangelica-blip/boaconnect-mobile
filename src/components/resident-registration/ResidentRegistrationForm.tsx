@@ -191,6 +191,21 @@ export function ResidentRegistrationForm({
         }));
     };
 
+    const showLastVotedYear =
+        form.registered_voter || form.resident_voter;
+
+        useEffect(() => {
+        if (
+            form.registered_voter === false &&
+            form.resident_voter === false
+        ) {
+            setField("last_voted_yr", null);
+        }
+    }, [
+        form.registered_voter,
+        form.resident_voter,
+    ]);
+
     const setHouseholdField = <
         K extends keyof NonNullable<
             RegisterResidentPayload["household_details"]
@@ -216,7 +231,7 @@ export function ResidentRegistrationForm({
     |--------------------------------------------------------------------------
     */
 
-    const handleRegionChange = (value: string | number | boolean) => {
+    const handleRegionChange = (value: string | number | boolean | null) => {
         setForm((previous) => ({
             ...previous,
             region_id: Number(value),
@@ -227,7 +242,7 @@ export function ResidentRegistrationForm({
         }));
     };
 
-    const handleProvinceChange = (value: string | number | boolean) => {
+    const handleProvinceChange = (value: string | number | boolean | null) => {
         setForm((previous) => ({
             ...previous,
             province_id: Number(value),
@@ -237,7 +252,7 @@ export function ResidentRegistrationForm({
         }));
     };
 
-    const handleCityChange = (value: string | number | boolean) => {
+    const handleCityChange = (value: string | number | boolean | null) => {
         setForm((previous) => ({
             ...previous,
             city_id: Number(value),
@@ -261,7 +276,7 @@ export function ResidentRegistrationForm({
     |--------------------------------------------------------------------------
     */
 
-    const handleSexChange = (value: string | number | boolean) => {
+    const handleSexChange = (value: string | number | boolean | null) => {
         const sex = String(value);
 
         setForm((previous) => ({
@@ -340,7 +355,6 @@ export function ResidentRegistrationForm({
                     "highest_educ_attainment",
                     "Please select educational attainment.",
                 ],
-                ["blood_type", "Please select a blood type."],
                 ["nationality", "Please select nationality."],
                 ["religion", "Please select religion."],
                 [
@@ -411,7 +425,6 @@ export function ResidentRegistrationForm({
                 ["province_id", "Please select a province."],
                 ["city_id", "Please select a city."],
                 ["barangay_id", "Please select a barangay."],
-                ["blood_type", "Please select a blood type."],
                 ["nationality", "Please select nationality."],
                 ["religion", "Please select religion."],
             ];
@@ -463,7 +476,6 @@ export function ResidentRegistrationForm({
             ["province_id", "Please select a province."],
             ["city_id", "Please select a city."],
             ["barangay_id", "Please select a barangay."],
-            ["blood_type", "Please select a blood type."],
             ["nationality", "Please select nationality."],
             ["religion", "Please select religion."],
             [
@@ -647,6 +659,11 @@ export function ResidentRegistrationForm({
 
         const payload: ResidentRegistrationFormData = {
             ...form,
+
+            last_voted_yr:
+                form.registered_voter || form.resident_voter
+                    ? form.last_voted_yr
+                    : null,
 
             requested_household_no: isHouseholdHead
                 ? null
@@ -996,7 +1013,7 @@ export function ResidentRegistrationForm({
 
                 <Section title="Other Personal Information">
                     <FormSelect
-                        label="Blood Type *"
+                        label="Blood Type"
                         value={form.blood_type}
                         options={options.blood_types}
                         onChange={(value) =>
@@ -1058,9 +1075,9 @@ export function ResidentRegistrationForm({
                         }
                     />
 
-                    {form.resident_voter && (
+                    {showLastVotedYear && (
                         <InputField
-                            label="Last Voted Year"
+                            label="Last Voted Year *"
                             value={form.last_voted_yr?.toString() ?? ""}
                             onChangeText={(value) =>
                                 setField(

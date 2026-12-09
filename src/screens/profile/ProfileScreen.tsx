@@ -282,7 +282,7 @@ export function ProfileScreen() {
         `/auth/resident/profile/photo?v=${photoVersion}`;
         
     return (
-        <SafeAreaView className="flex-1 bg-gray-50">
+        <SafeAreaView className="flex-1 bg-gray-100">
             
             <ScrollView
                 className="flex-1"

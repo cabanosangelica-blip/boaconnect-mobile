@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import {
     FlatList,
     Modal,
@@ -7,6 +8,11 @@ import {
     TextInput,
     View,
 } from "react-native";
+
+import {
+    CheckIcon,
+    ChevronDownIcon,
+} from "react-native-heroicons/outline";
 
 import type { SelectOption } from "@/types/registration";
 
@@ -18,7 +24,7 @@ interface FormSelectProps {
     disabled?: boolean;
     error?: string;
     showLabel?: boolean;
-    onChange: (value: string | number | boolean) => void;
+    onChange: (value: string | number | boolean | null) => void;
 }
 
 export function FormSelect({
@@ -39,93 +45,207 @@ export function FormSelect({
     );
 
     const filtered = options.filter((option) =>
-        option.name.toLowerCase().includes(search.toLowerCase())
+        option.name.toLowerCase().includes(search.trim().toLowerCase())
     );
+
+    const fieldLabel = label.replace(/\s*\*$/, "");
+
+    const openModal = () => {
+        if (disabled) return;
+
+        setSearch("");
+        setVisible(true);
+    };
+
+    const closeModal = () => {
+        setVisible(false);
+        setSearch("");
+    };
 
     const select = (
         option: SelectOption<string | number | boolean>
     ) => {
-        onChange(option.value);
-        setVisible(false);
-        setSearch("");
+        const isSelected = String(option.value) === String(value);
+
+        onChange(isSelected ? null : option.value);
+        closeModal();
     };
 
     return (
         <View className="mb-4">
             {showLabel && (
                 <Text className="mb-2 text-sm font-medium text-gray-700">
-                    {label.replace(/\s*\*$/, "")}
+                    {fieldLabel}
                     {label.trim().endsWith("*") && (
                         <Text className="text-red-500"> *</Text>
                     )}
                 </Text>
             )}
 
+            {/* Select Field */}
             <Pressable
                 disabled={disabled}
-                onPress={() => setVisible(true)}
-                className={`min-h-12 justify-center rounded-xl border px-4 ${
-                    error ? "border-red-500" : "border-gray-300"
-                } ${disabled ? "bg-gray-100" : "bg-white"}`}
+                onPress={openModal}
+                className={`
+                    min-h-14
+                    flex-row
+                    items-center
+                    justify-between
+                    rounded-xl
+                    border
+                    px-4
+                    ${
+                        error
+                            ? "border-red-500"
+                            : "border-gray-300"
+                    }
+                    ${disabled ? "bg-gray-100" : "bg-white"}
+                `}
             >
-                <Text className={selected ? "text-gray-900" : "text-gray-400"}>
+                <Text
+                    numberOfLines={1}
+                    className={`
+                        flex-1
+                        text-base
+                        ${
+                            selected
+                                ? "text-gray-900"
+                                : "text-gray-400"
+                        }
+                    `}
+                >
                     {selected?.name ?? placeholder}
                 </Text>
+
+                <ChevronDownIcon
+                    size={20}
+                    color={disabled ? "#9CA3AF" : "#6B7280"}
+                    style={{
+                        marginLeft: 12,
+                        transform: [
+                            {
+                                rotate: visible ? "180deg" : "0deg",
+                            },
+                        ],
+                    }}
+                />
             </Pressable>
 
             {error ? (
-                <Text className="mt-1 text-xs text-red-500">{error}</Text>
+                <Text className="mt-1 text-xs text-red-500">
+                    {error}
+                </Text>
             ) : null}
 
+            {/* Selection Modal */}
             <Modal
                 visible={visible}
                 transparent
                 animationType="slide"
-                onRequestClose={() => setVisible(false)}
+                onRequestClose={closeModal}
             >
-                <View className="flex-1 justify-end bg-black/40">
-                    <View className="max-h-[75%] rounded-t-3xl bg-white p-5">
+                <Pressable
+                    className="flex-1 justify-end bg-black/40"
+                    onPress={closeModal}
+                >
+                    <Pressable
+                        onPress={(event) => event.stopPropagation()}
+                        className="max-h-[75%] rounded-t-3xl bg-white p-5"
+                    >
+                        {/* Modal Header */}
                         <View className="mb-4 flex-row items-center justify-between">
                             <Text className="text-lg font-bold text-gray-900">
-                                {label.replace(/\s*\*$/, "")}
+                                {fieldLabel}
                             </Text>
 
-                            <Pressable onPress={() => setVisible(false)}>
+                            <Pressable
+                                onPress={closeModal}
+                                className="rounded-lg bg-gray-100 px-4 py-2"
+                            >
                                 <Text className="font-semibold text-green-700">
                                     Close
                                 </Text>
                             </Pressable>
                         </View>
 
+                        {/* Search */}
                         <TextInput
                             value={search}
                             onChangeText={setSearch}
                             placeholder="Search..."
-                            className="mb-3 rounded-xl border border-gray-300 px-4 py-3"
+                            placeholderTextColor="#9CA3AF"
+                            autoCorrect={false}
+                            className="
+                                mb-3
+                                rounded-xl
+                                border
+                                border-gray-300
+                                bg-gray-50
+                                px-4
+                                py-3
+                                text-gray-900
+                            "
                         />
 
+                        {/* Options */}
                         <FlatList
                             data={filtered}
                             keyExtractor={(item) => String(item.value)}
                             keyboardShouldPersistTaps="handled"
-                            renderItem={({ item }) => (
-                                <Pressable
-                                    onPress={() => select(item)}
-                                    className="border-b border-gray-100 py-4"
-                                >
-                                    <Text className="text-gray-800">
-                                        {item.name}
-                                    </Text>
-                                </Pressable>
-                            )}
+                            showsVerticalScrollIndicator={false}
+                            renderItem={({ item }) => {
+                                const isSelected =
+                                    String(item.value) === String(value);
+
+                                return (
+                                    <Pressable
+                                        onPress={() => select(item)}
+                                        className={`
+                                            mb-1
+                                            flex-row
+                                            items-center
+                                            justify-between
+                                            rounded-xl
+                                            px-4
+                                            py-4
+                                            ${
+                                                isSelected
+                                                    ? "bg-green-50"
+                                                    : "bg-white"
+                                            }
+                                        `}
+                                    >
+                                        <Text
+                                            className={`
+                                                flex-1
+                                                text-base
+                                                ${
+                                                    isSelected
+                                                        ? "font-semibold text-green-800"
+                                                        : "text-gray-800"
+                                                }
+                                            `}
+                                        >
+                                            {item.name}
+                                        </Text>
+
+                                        {isSelected && (
+                                            <CheckIcon
+                                                size={20}
+                                                color="#15803D"
+                                            />
+                                        )}
+                                    </Pressable>
+                                );
+                            }}
                             ListEmptyComponent={
                                 <Text className="py-6 text-center text-gray-500">
                                     No options found.
                                 </Text>
                             }
                         />
-                    </View>
-                </View>
+                    </Pressable>
+                </Pressable>
             </Modal>
         </View>
     );

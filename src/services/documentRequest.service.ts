@@ -243,6 +243,19 @@ const documentRequestService = {
         );
     },
 
+    /**
+     * Cancel a document request.
+     */
+    cancelDocumentRequest(
+        requestId: number,
+        reason: string
+    ) {
+        return api.post(
+            `/document-requests/${requestId}/cancel`,
+            { reason }
+        );
+    },
+
 };
 
 export default documentRequestService;

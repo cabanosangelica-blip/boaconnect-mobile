@@ -8,6 +8,7 @@ import {
     RefreshControl,
     ScrollView,
     Text,
+    TextInput,
     TouchableOpacity,
     View,
     type AppStateStatus,
@@ -125,6 +126,15 @@ export function DocumentDetailsScreen() {
     const confirmingPaymentRef =
         useRef(false);
 
+    const [cancelModalVisible, setCancelModalVisible] =
+        useState(false);
+
+    const [cancelReason, setCancelReason] =
+        useState("");
+
+    const [cancelLoading, setCancelLoading] =
+        useState(false);
+
 
     // -------------------------------------------------------------------------
     // Derived Data
@@ -169,7 +179,20 @@ export function DocumentDetailsScreen() {
             (payment) => payment.status === "paid"
         );
 
+    const cancellationLog =
+        logs.find(
+            (log) => log.status === "cancelled"
+        );
 
+    const hasNonRefundablePayment =
+        documentRequest?.has_non_refundable_payment ??
+        payments.some(
+            (payment) =>
+                payment.provider === "paymongo" &&
+                payment.status === "paid"
+        );
+
+    console.log('Can cancel: ' + documentRequest?.can_cancel);
     // -------------------------------------------------------------------------
     // Load Request
     // -------------------------------------------------------------------------
@@ -542,6 +565,80 @@ export function DocumentDetailsScreen() {
         }
     }
 
+    async function handleCancelRequest() {
+
+        const reason = cancelReason.trim();
+
+        if (reason.length < 5) {
+            Alert.alert(
+                "Cancellation Reason Required",
+                "Please provide a reason with at least 5 characters."
+            );
+
+            return;
+        }
+
+        const paymentWarning = hasNonRefundablePayment
+            ? "\n\nIMPORTANT: Your online payment has already been received. Cancelling this request will not automatically refund your payment. Please contact the barangay regarding any refund concerns."
+            : "";
+
+        Alert.alert(
+            "Cancel Document Request",
+            `Are you sure you want to cancel this document request? This action cannot be undone.${paymentWarning}`,
+            [
+                {
+                    text: "Keep Request",
+                    style: "cancel",
+                },
+                {
+                    text: "Cancel Request",
+                    style: "destructive",
+                    onPress: async () => {
+
+                        try {
+
+                            setCancelLoading(true);
+
+                            await documentRequestService
+                                .cancelDocumentRequest(
+                                    requestId,
+                                    reason
+                                );
+
+                            setCancelModalVisible(false);
+                            setCancelReason("");
+
+                            await loadDocumentRequest(true);
+
+                            Alert.alert(
+                                "Request Cancelled",
+                                "Your document request has been cancelled successfully."
+                            );
+
+                        } catch (error: any) {
+
+                            console.error(
+                                "Cancel Document Request Error:",
+                                error.response?.data ?? error
+                            );
+
+                            Alert.alert(
+                                "Unable to Cancel Request",
+                                error.response?.data?.message ??
+                                    "The document request could not be cancelled. Please refresh and try again."
+                            );
+
+                        } finally {
+
+                            setCancelLoading(false);
+
+                        }
+                    },
+                },
+            ]
+        );
+    }
+
     async function handleChangePaymentMethod() {
         Alert.alert(
             "Change Payment Method",
@@ -897,6 +994,44 @@ export function DocumentDetailsScreen() {
                     }
                 />
 
+                {documentRequest.can_cancel && (
+                    <View className="mb-5 rounded-2xl bg-white p-5">
+
+                        <Text className="text-base font-semibold text-gray-900">
+                            Cancel Request
+                        </Text>
+
+                        <Text className="mt-2 leading-6 text-gray-500">
+                            You may cancel this document request while it is still
+                            eligible for cancellation.
+                        </Text>
+
+                        {hasNonRefundablePayment && (
+                            <View className="mt-3 rounded-xl bg-amber-50 p-4">
+                                <Text className="font-semibold text-amber-800">
+                                    Payment Already Received
+                                </Text>
+
+                                <Text className="mt-1 leading-5 text-amber-700">
+                                    Cancelling this request will not automatically
+                                    refund your online payment.
+                                </Text>
+                            </View>
+                        )}
+
+                        <TouchableOpacity
+                            onPress={() => setCancelModalVisible(true)}
+                            disabled={cancelLoading}
+                            activeOpacity={0.8}
+                            className="mt-4 items-center rounded-xl border border-red-300 py-3"
+                        >
+                            <Text className="font-semibold text-red-600">
+                                Cancel Document Request
+                            </Text>
+                        </TouchableOpacity>
+
+                    </View>
+                )}
 
                 {/* --------------------------------------------------------- */}
                 {/* Request Information */}
@@ -1596,8 +1731,7 @@ export function DocumentDetailsScreen() {
                             "
                         >
                             {
-                                documentRequest
-                                    .remarks ??
+                                cancellationLog?.remarks ??
                                 "This document request has been cancelled."
                             }
                         </Text>
@@ -1904,6 +2038,97 @@ export function DocumentDetailsScreen() {
                                 </Text>
                             </TouchableOpacity>
                         </View>
+                    </View>
+                </Modal>
+
+                <Modal
+                    visible={cancelModalVisible}
+                    transparent
+                    animationType="fade"
+                    onRequestClose={() => {
+                        if (!cancelLoading) {
+                            setCancelModalVisible(false);
+                        }
+                    }}
+                >
+                    <View className="flex-1 justify-center bg-black/50 px-5">
+
+                        <View className="rounded-2xl bg-white p-5">
+
+                            <Text className="text-xl font-bold text-gray-900">
+                                Cancel Document Request
+                            </Text>
+
+                            <Text className="mt-2 leading-6 text-gray-500">
+                                Please provide the reason why you want to cancel
+                                this document request.
+                            </Text>
+
+                            <TextInput
+                                value={cancelReason}
+                                onChangeText={setCancelReason}
+                                multiline
+                                numberOfLines={4}
+                                textAlignVertical="top"
+                                editable={!cancelLoading}
+                                placeholder="Enter your cancellation reason..."
+                                placeholderTextColor="#9CA3AF"
+                                className="
+                                    mt-4
+                                    min-h-28
+                                    rounded-xl
+                                    border
+                                    border-gray-300
+                                    p-4
+                                    text-gray-900
+                                "
+                            />
+
+                            <Text className="mt-2 text-xs text-gray-400">
+                                Minimum 5 characters.
+                            </Text>
+
+                            <TouchableOpacity
+                                onPress={handleCancelRequest}
+                                disabled={
+                                    cancelLoading ||
+                                    cancelReason.trim().length < 5
+                                }
+                                activeOpacity={0.8}
+                                className={`
+                                    mt-5
+                                    items-center
+                                    rounded-xl
+                                    py-4
+                                    ${
+                                        cancelLoading ||
+                                        cancelReason.trim().length < 5
+                                            ? "bg-gray-300"
+                                            : "bg-red-600"
+                                    }
+                                `}
+                            >
+                                {cancelLoading ? (
+                                    <ActivityIndicator color="white" />
+                                ) : (
+                                    <Text className="font-semibold text-white">
+                                        Continue Cancellation
+                                    </Text>
+                                )}
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                onPress={() => setCancelModalVisible(false)}
+                                disabled={cancelLoading}
+                                className="mt-3 items-center py-3"
+                            >
+                                <Text className="font-semibold text-gray-500">
+                                    Go Back
+                                </Text>
+                            </TouchableOpacity>
+
+                        </View>
+
                     </View>
                 </Modal>
 

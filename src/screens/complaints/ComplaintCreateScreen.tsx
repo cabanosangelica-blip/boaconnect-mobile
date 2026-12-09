@@ -37,6 +37,8 @@ import type {
     ComplaintType,
 } from "@/types/complaint";
 
+import { FormSelect } from "@/components/common/FormSelect";
+
 /*
 |--------------------------------------------------------------------------
 | Constants
@@ -944,152 +946,65 @@ export function ComplaintCreateScreen({
                     p-5
                 ">
 
-                    <Text className="
-                        mb-2
-                        text-sm
-                        font-semibold
-                        text-gray-800
-                    ">
-                        Respondent
-                    </Text>
-
-                    <TouchableOpacity
-                        onPress={() =>
-                            setRespondentModalVisible(
-                                true
-                            )
+                    <FormSelect
+                        label="Respondent *"
+                        value={respondentId ?? ""}
+                        options={respondents.map((respondent) => ({
+                            name: respondent.label,
+                            value: respondent.value,
+                        }))}
+                        placeholder={
+                            loadingRespondents
+                                ? "Loading respondents..."
+                                : "Select respondent"
                         }
                         disabled={
                             loadingRespondents ||
+                            respondents.length === 0 ||
                             submitting
                         }
-                        className="
-                            flex-row
-                            items-center
-                            justify-between
-                            rounded-xl
-                            border
-                            border-gray-200
-                            bg-gray-50
-                            px-4
-                            py-4
-                        "
-                    >
-
-                        <Text
-                            className={`
-                                flex-1
-                                text-base
-                                ${
-                                    selectedRespondent
-                                        ? "text-gray-800"
-                                        : "text-gray-400"
-                                }
-                            `}
-                        >
-                            {
-                                loadingRespondents
-                                    ? "Loading respondents..."
-                                    : selectedRespondent?.label ??
-                                      "Select respondent"
-                            }
+                        onChange={(value) => {
+                            setRespondentId(Number(value));
+                        }}
+                    />
+                    {!loadingRespondents && respondents.length === 0 && (
+                        <Text className="mt-2 text-sm text-gray-500">
+                            No respondents on your barangay are currently available.
                         </Text>
-
-                        {loadingRespondents ? (
-
-                            <ActivityIndicator
-                                size="small"
-                            />
-
-                        ) : (
-
-                            <ChevronDownIcon
-                                size={20}
-                                color="#6B7280"
-                            />
-
-                        )}
-
-                    </TouchableOpacity>
+                    )}
 
                 </View>
 
                 {/* Complaint Type */}
 
-                <View className="
-                    mb-5
-                    rounded-2xl
-                    bg-white
-                    p-5
-                ">
+                <View className="mb-5 rounded-2xl bg-white p-5">
 
-                    <Text className="
-                        mb-2
-                        text-sm
-                        font-semibold
-                        text-gray-800
-                    ">
-                        Complaint Type
-                    </Text>
-
-                    <TouchableOpacity
-                        onPress={() =>
-                            setComplaintTypeModalVisible(
-                                true
-                            )
+                    <FormSelect
+                        label="Complaint Type *"
+                        value={complaintTypeId ?? ""}
+                        options={complaintTypes.map((type) => ({
+                            name: type.name,
+                            value: type.id,
+                        }))}
+                        placeholder={
+                            loadingComplaintTypes
+                                ? "Loading complaint types..."
+                                : "Select complaint type"
                         }
                         disabled={
                             loadingComplaintTypes ||
+                            complaintTypes.length === 0 ||
                             submitting
                         }
-                        className="
-                            flex-row
-                            items-center
-                            justify-between
-                            rounded-xl
-                            border
-                            border-gray-200
-                            bg-gray-50
-                            px-4
-                            py-4
-                        "
-                    >
-
-                        <Text
-                            className={`
-                                flex-1
-                                text-base
-                                ${
-                                    selectedComplaintType
-                                        ? "text-gray-800"
-                                        : "text-gray-400"
-                                }
-                            `}
-                        >
-                            {
-                                loadingComplaintTypes
-                                    ? "Loading complaint types..."
-                                    : selectedComplaintType?.name ??
-                                      "Select complaint type"
-                            }
+                        onChange={(value) => {
+                            setComplaintTypeId(Number(value));
+                        }}
+                    />
+                    {!loadingComplaintTypes && complaintTypes.length === 0 && (
+                        <Text className="mt-2 text-sm text-gray-500">
+                            No complaint types are currently available.
                         </Text>
-
-                        {loadingComplaintTypes ? (
-
-                            <ActivityIndicator
-                                size="small"
-                            />
-
-                        ) : (
-
-                            <ChevronDownIcon
-                                size={20}
-                                color="#6B7280"
-                            />
-
-                        )}
-
-                    </TouchableOpacity>
+                    )}
 
                 </View>
 
@@ -1108,7 +1023,7 @@ export function ComplaintCreateScreen({
                         font-semibold
                         text-gray-800
                     ">
-                        Subject
+                        Subject <Text className="text-red-500">*</Text>
                     </Text>
 
                     <TextInput
@@ -1147,7 +1062,7 @@ export function ComplaintCreateScreen({
                         font-semibold
                         text-gray-800
                     ">
-                        Description
+                        Description <Text className="text-red-500">*</Text>
                     </Text>
 
                     <TextInput
@@ -1199,7 +1114,7 @@ export function ComplaintCreateScreen({
                         font-semibold
                         text-gray-800
                     ">
-                        Incident Date
+                        Incident Date <Text className="text-red-500">*</Text>
                     </Text>
 
                     <TouchableOpacity
@@ -1435,7 +1350,7 @@ export function ComplaintCreateScreen({
                                 font-semibold
                                 text-gray-900
                             ">
-                                Attachments
+                                Attachments <Text className="text-red-500">*</Text>
                             </Text>
 
                             <Text className="
@@ -1681,311 +1596,6 @@ export function ComplaintCreateScreen({
                 </TouchableOpacity>
 
             </ScrollView>
-
-            {/* Respondent Modal */}
-
-            <Modal
-                visible={
-                    respondentModalVisible
-                }
-                transparent
-                animationType="slide"
-                onRequestClose={() =>
-                    setRespondentModalVisible(
-                        false
-                    )
-                }
-            >
-
-                <View className="
-                    flex-1
-                    justify-end
-                    bg-black/40
-                ">
-
-                    <View className="
-                        max-h-[70%]
-                        rounded-t-3xl
-                        bg-white
-                        p-5
-                    ">
-
-                        <View className="
-                            mb-4
-                            flex-row
-                            items-center
-                            justify-between
-                        ">
-
-                            <Text className="
-                                text-xl
-                                font-bold
-                                text-gray-900
-                            ">
-                                Select Respondent
-                            </Text>
-
-                            <TouchableOpacity
-                                onPress={() =>
-                                    setRespondentModalVisible(
-                                        false
-                                    )
-                                }
-                                className="
-                                    h-10
-                                    w-10
-                                    items-center
-                                    justify-center
-                                    rounded-full
-                                    bg-gray-100
-                                "
-                            >
-
-                                <XMarkIcon
-                                    size={22}
-                                    color="#374151"
-                                />
-
-                            </TouchableOpacity>
-
-                        </View>
-
-                        <ScrollView
-                            showsVerticalScrollIndicator={
-                                false
-                            }
-                        >
-
-                            {respondents.length === 0 ? (
-
-                                <View className="
-                                    items-center
-                                    py-10
-                                ">
-
-                                    <Text className="
-                                        text-sm
-                                        text-gray-500
-                                    ">
-                                        No respondents available.
-                                    </Text>
-
-                                </View>
-
-                            ) : (
-
-                                respondents.map(
-                                    (item) => (
-
-                                        <TouchableOpacity
-                                            key={
-                                                item.value
-                                            }
-                                            onPress={() => {
-
-                                                setRespondentId(
-                                                    item.value
-                                                );
-
-                                                setRespondentModalVisible(
-                                                    false
-                                                );
-
-                                            }}
-                                            className="
-                                                mb-2
-                                                rounded-xl
-                                                border
-                                                border-gray-200
-                                                bg-gray-50
-                                                px-4
-                                                py-4
-                                            "
-                                        >
-
-                                            <Text className="
-                                                text-base
-                                                text-gray-800
-                                            ">
-                                                {
-                                                    item.label
-                                                }
-                                            </Text>
-
-                                        </TouchableOpacity>
-
-                                    )
-                                )
-
-                            )}
-
-                        </ScrollView>
-
-                    </View>
-
-                </View>
-
-            </Modal>
-
-            {/* Complaint Type Modal */}
-
-            <Modal
-                visible={
-                    complaintTypeModalVisible
-                }
-                transparent
-                animationType="slide"
-                onRequestClose={() =>
-                    setComplaintTypeModalVisible(
-                        false
-                    )
-                }
-            >
-
-                <View className="
-                    flex-1
-                    justify-end
-                    bg-black/40
-                ">
-
-                    <View className="
-                        max-h-[70%]
-                        rounded-t-3xl
-                        bg-white
-                        p-5
-                    ">
-
-                        <View className="
-                            mb-4
-                            flex-row
-                            items-center
-                            justify-between
-                        ">
-
-                            <Text className="
-                                text-xl
-                                font-bold
-                                text-gray-900
-                            ">
-                                Select Complaint Type
-                            </Text>
-
-                            <TouchableOpacity
-                                onPress={() =>
-                                    setComplaintTypeModalVisible(
-                                        false
-                                    )
-                                }
-                                className="
-                                    h-10
-                                    w-10
-                                    items-center
-                                    justify-center
-                                    rounded-full
-                                    bg-gray-100
-                                "
-                            >
-
-                                <XMarkIcon
-                                    size={22}
-                                    color="#374151"
-                                />
-
-                            </TouchableOpacity>
-
-                        </View>
-
-                        <ScrollView
-                            showsVerticalScrollIndicator={
-                                false
-                            }
-                        >
-
-                            {complaintTypes.length === 0 ? (
-
-                                <View className="
-                                    items-center
-                                    py-10
-                                ">
-
-                                    <Text className="
-                                        text-sm
-                                        text-gray-500
-                                    ">
-                                        No complaint types available.
-                                    </Text>
-
-                                </View>
-
-                            ) : (
-
-                                complaintTypes.map(
-                                    (item) => (
-
-                                        <TouchableOpacity
-                                            key={
-                                                item.id
-                                            }
-                                            onPress={() => {
-
-                                                setComplaintTypeId(
-                                                    item.id
-                                                );
-
-                                                setComplaintTypeModalVisible(
-                                                    false
-                                                );
-
-                                            }}
-                                            className="
-                                                mb-2
-                                                rounded-xl
-                                                border
-                                                border-gray-200
-                                                bg-gray-50
-                                                px-4
-                                                py-4
-                                            "
-                                        >
-
-                                            <Text className="
-                                                text-base
-                                                font-medium
-                                                text-gray-800
-                                            ">
-                                                {
-                                                    item.name
-                                                }
-                                            </Text>
-
-                                            {item.description && (
-
-                                                <Text className="
-                                                    mt-1
-                                                    text-sm
-                                                    text-gray-500
-                                                ">
-                                                    {
-                                                        item.description
-                                                    }
-                                                </Text>
-
-                                            )}
-
-                                        </TouchableOpacity>
-
-                                    )
-                                )
-
-                            )}
-
-                        </ScrollView>
-
-                    </View>
-
-                </View>
-
-            </Modal>
 
         </SafeAreaView>
     );

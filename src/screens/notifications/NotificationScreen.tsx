@@ -138,7 +138,7 @@ export function NotificationScreen({
             return false;
         }
     };
-
+    
     const handleNotificationPress = async (
         notification: AppNotification
     ) => {
@@ -149,7 +149,7 @@ export function NotificationScreen({
         const reference = notification.data?.reference;
         const actionUrl = notification.data?.action_url;
 
-        // Navigate to document details when applicable.
+        // Document request notifications
         if (
             reference?.type === "document_request" &&
             reference.id
@@ -161,7 +161,19 @@ export function NotificationScreen({
             return;
         }
 
-        // Reserved for future notification destinations.
+        // Complaint notifications
+        if (
+            reference?.type === "complaint" &&
+            reference.id
+        ) {
+            navigation.navigate("ComplaintDetails", {
+                complaintId: Number(reference.id),
+            });
+
+            return;
+        }
+
+        // Keep logging unsupported destinations for debugging.
         if (actionUrl) {
             console.log("Notification action URL:", actionUrl);
         }

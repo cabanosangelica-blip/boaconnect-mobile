@@ -137,6 +137,11 @@ export interface DocumentRequest {
     requested_at: string;
     requested_at_label: string;
     delivery_method: DocumentDeliveryMethod;
+    
+    // Cancellation
+    can_cancel?: boolean;
+    has_non_refundable_payment?: boolean;
+
     document_type?: DocumentType;
     requester?: DocumentRequestResident;
     requested_for?: DocumentRequestResident;

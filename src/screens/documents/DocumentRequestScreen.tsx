@@ -1496,7 +1496,7 @@ export function DocumentRequestScreen() {
                         font-semibold
                         text-gray-900
                     ">
-                        Delivery Method
+                        Delivery Method <Text className="text-red-500">*</Text>
                     </Text>
 
                     <Text className="
